@@ -22,6 +22,11 @@ tareas acordado el 27-11 (T-xx).
 | T-12 | PB-19 | Objetivos visibles en el documento de inicio | Ricardo | Terminado 27-11 | `docs/acta-de-inicio.md`, Guía 1.5 e Informe 1.4 de la Fase 1 |
 | T-13 | PB-07 | Límite de intentos | Ricardo | Terminado 27-11 | Rama `sec/limite-intentos`: login, recuperación y exportación con contador compartido en Firestore (`rateLimits`); smoke `[27]` y `[28]` |
 | T-14 | PB-08 | Rotación y revocación del token de renovación | Ricardo | Pendiente | |
+| T-03 | PB-27 | Presentación final | Ambos | En curso | `Presentación Final del proyecto (Español).pptx` en `Documentos Duoc/FASE 3/Evidencias Grupales/`; presentada al profesor el 27-11, ante la comisión el 03-12 |
+| T-01 | — | 3.1 Diario de reflexión Fase 3 de Ricardo | Ricardo | Terminado 01-12 | `Documentos Duoc/FASE 3/Evidencias Individuales/Ricardo Rodríguez/` |
+| T-02 | — | 3.1 Diario de reflexión Fase 3 de Elías | Elías | Pendiente | Plantilla con el nombre pedido entregada a Elías |
+| T-04 | — | 3.2 Autoevaluación Fase 3 (cada uno) | Ambos | En curso | La de Ricardo está en el repo; la de Elías, en revisión |
+| T-08 | — | Evidencias de Fase 3 en el repositorio | Ambos | En curso | Presentación, planilla y documentos de Ricardo; faltan los de Elías y las evidencias del proyecto |
 
 ## Sprint 3 — en curso
 

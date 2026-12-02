@@ -48,7 +48,7 @@ los implementaron; sus puntos se estimaron al crear este backlog.
 | PB-25 | App Flutter integrada con la API en los flujos principales | M | 8 | 3 y 4 | Elías | En curso |
 | PB-26 | Configuración nativa de iOS (sin compilación: el equipo no tiene Mac) | C | 2 | 5 | Ricardo | Pendiente |
 | **Cierre** |||||||
-| PB-27 | Presentación final y demostración | M | 3 | Cierre | Elías | Pendiente |
+| PB-27 | Presentación final y demostración | M | 3 | Cierre | Elías | En curso |
 
 **Avance:** 14 de 27 elementos terminados (63 de 125 puntos).
 
