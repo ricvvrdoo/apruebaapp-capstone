@@ -29,7 +29,7 @@ los implementaron; sus puntos se estimaron al crear este backlog.
 | **Calidad** |||||||
 | PB-10 | Evitar respuestas duplicadas por doble envío | M | 3 | 1 | Ricardo | Terminado (PR #6) |
 | PB-11 | Prueba automatizada de integración de la API | M | 5 | 1 | Ricardo | Terminado (135 verificaciones al cierre del Sprint 1; 348 al 02-12) |
-| PB-12 | Pruebas unitarias de las reglas de negocio críticas | M | 8 | 3 | Elías | En curso |
+| PB-12 | Pruebas unitarias de las reglas de negocio críticas | M | 8 | 3 | Elías | Terminado (rama `test/unitarias-backend`) |
 | PB-13 | Plan de pruebas | S | 2 | 4 | Elías | Pendiente |
 | **Flujos y consistencia** |||||||
 | PB-14 | Resolver las solicitudes de recorrección de preguntas | M | 5 | 4 | Ricardo | Fuera del alcance (el alumno ya solicita y consulta; resolverlas le corresponde a la consola de administración) |

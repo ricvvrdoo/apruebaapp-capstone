@@ -1,5 +1,7 @@
 // Driver de datos en memoria con persistencia en disco (./.data/db.json).
 // Permite ejecutar el backend sin Firebase. Cada coleccion es un objeto { id: doc }.
+// MEMORY_PERSIST=false no lee ni escribe el archivo: lo usan las pruebas unitarias
+// para no tocar los datos locales de desarrollo.
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -8,9 +10,12 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.resolve(__dirname, '../../.data');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
 
+const PERSIST = process.env.MEMORY_PERSIST !== 'false';
+
 let store = {};
 
 function load() {
+  if (!PERSIST) return;
   try {
     if (fs.existsSync(DB_FILE)) {
       store = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
@@ -21,6 +26,7 @@ function load() {
   }
 }
 function persist() {
+  if (!PERSIST) return;
   try {
     if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
     fs.writeFileSync(DB_FILE, JSON.stringify(store, null, 2));
