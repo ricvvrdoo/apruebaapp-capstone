@@ -26,8 +26,14 @@ final preferencesProvider =
     FutureProvider<Preferences>((ref) => ref.watch(profileRepositoryProvider).getPreferences());
 
 // Medallas
-final medalWalletProvider =
-    FutureProvider<MedalWalletState>((ref) => ref.watch(medalsRepositoryProvider).wallet());
+// Inicio lee las medallas de /me (meProvider) y la pestaña Medallas las lee de /me/medals: son dos
+// copias del mismo saldo. Quien cambie las medallas (responder, canjear, regalar, desbloquear cuota)
+// debe invalidar las dos. Como meProvider, depende de la sesión: al cerrarla o iniciar otra no se
+// queda con la billetera del alumno anterior.
+final medalWalletProvider = FutureProvider<MedalWalletState>((ref) {
+  ref.watch(isLoggedInProvider);
+  return ref.watch(medalsRepositoryProvider).wallet();
+});
 final giftStateProvider =
     FutureProvider<GiftState>((ref) => ref.watch(medalsRepositoryProvider).gifts());
 final benefitsProvider =
