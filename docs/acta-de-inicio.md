@@ -109,12 +109,12 @@ avance semanal a la empresa, y Sprint Review y Retrospective al cierre. Detalle 
 
 La Carta Gantt completa está en la Guía 1.5 (sección 8).
 
-## Integrantes y roles
+## Integrantes
 
-| Integrante | Rol Scrum | Responsabilidades principales |
-|---|---|---|
-| Ricardo Rodríguez | Scrum Master y desarrollador | Seguridad del backend, migración y modelo de datos en Firestore, despliegue de la API, documentación técnica y coordinación con la empresa |
-| Elías Millahuala | Product Owner y desarrollador | Integración de los clientes web y móvil, pruebas automatizadas, empaquetado en Docker y presentación final |
+| Integrante | Responsabilidades principales |
+|---|---|
+| Ricardo Rodríguez | Seguridad del backend, migración y modelo de datos en Firestore, despliegue de la API, documentación técnica y coordinación con la empresa |
+| Elías Millahuala | Integración de los clientes web y móvil, pruebas automatizadas, empaquetado en Docker y presentación final |
 
 ## Partes interesadas
 

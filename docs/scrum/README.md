@@ -5,21 +5,21 @@ académico (semestre del 10 de agosto al 12 de diciembre de 2026).
 
 | Artefacto | Contenido |
 |---|---|
-| [Acta de inicio](../acta-de-inicio.md) | Nombre, problema, objetivos general y específicos, alcance, metodología, cronograma, roles y partes interesadas |
+| [Acta de inicio](../acta-de-inicio.md) | Nombre, problema, objetivos general y específicos, alcance, metodología, cronograma, integrantes y partes interesadas |
 | [Visión del producto](product-vision.md) | Para quién es Aprueba, qué problema resuelve y cómo se mide el éxito del proyecto |
 | [Product Backlog](product-backlog.md) | Historias de usuario y técnicas priorizadas, con criterios de aceptación y estado |
 | [Sprint Backlog](sprint-backlog.md) | Objetivo, elementos y resultado de cada sprint |
 | [Definition of Done](definition-of-done.md) | Condiciones para considerar terminado un elemento del backlog |
 | [Retrospectivas](retrospectivas.md) | Registro de retrospectivas y plantilla para las siguientes |
 
-## Roles
+## Equipo
 
-| Rol | Integrante |
+| Participante | Integrantes |
 |---|---|
-| Product Owner | Elías Millahuala |
-| Scrum Master | Ricardo Rodríguez |
 | Equipo de desarrollo | Ricardo Rodríguez y Elías Millahuala |
 | Contraparte (stakeholder) | Alloxentric |
+
+Las responsabilidades de cada integrante están en el [acta de inicio](../acta-de-inicio.md#integrantes).
 
 ## Calendario de sprints
 

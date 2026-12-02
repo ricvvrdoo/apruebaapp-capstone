@@ -21,6 +21,7 @@
   <img alt="Cloud Firestore" src="https://img.shields.io/badge/Cloud_Firestore-FFCA28?logo=firebase&logoColor=black">
   <img alt="Vercel" src="https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white">
   <img alt="OpenAPI 3.1" src="https://img.shields.io/badge/OpenAPI-3.1-6BA539?logo=openapiinitiative&logoColor=white">
+  <a href="https://github.com/ricvvrdoo/apruebaapp-capstone/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/ricvvrdoo/apruebaapp-capstone/actions/workflows/ci.yml/badge.svg"></a>
 </p>
 
 <p align="center">
@@ -107,7 +108,7 @@ npm start              # http://localhost:4100/api/v1
 ```
 
 - Documentación interactiva: http://localhost:4100/api/docs
-- Prueba automatizada de la API: `npm run smoke`
+- Prueba automatizada de la API: `npm run smoke` (348 verificaciones, incluidas las de seguridad y concurrencia)
 - El banco oficial de preguntas PAES es material de la empresa y no está en el
   repositorio. Con acceso a él: `PAES_DIR=<carpeta> npm run seed`.
 - Para usar Firestore (real o emulador), ver las variables `DATA_DRIVER` y
@@ -138,12 +139,12 @@ Para un dispositivo real o la API publicada, usar
 [manual técnico](docs/manual-tecnico.md#11-app-móvil) y en
 [aprueba/aprueba_app/README.md](aprueba/aprueba_app/README.md).
 
-## Integrantes y roles
+## Integrantes
 
-| Integrante | Rol Scrum | Responsabilidades principales |
-|---|---|---|
-| Ricardo Rodríguez | Scrum Master y desarrollador | Seguridad del backend, migración y modelo de datos en Firestore, despliegue de la API, documentación técnica y coordinación con la empresa |
-| Elías Millahuala | Product Owner y desarrollador | Integración de los clientes web y móvil, pruebas automatizadas, empaquetado en Docker y presentación final |
+| Integrante | Responsabilidades principales |
+|---|---|
+| Ricardo Rodríguez | Seguridad del backend, migración y modelo de datos en Firestore, despliegue de la API, documentación técnica y coordinación con la empresa |
+| Elías Millahuala | Integración de los clientes web y móvil, pruebas automatizadas, empaquetado en Docker y presentación final |
 
 ## Metodología
 
@@ -153,6 +154,9 @@ Para un dispositivo real o la API publicada, usar
 - `main` siempre desplegable; cada cambio entra por una rama corta (`feat/`, `fix/`,
   `sec/`, `refactor/`, `chore/`, `docs/`) y un Pull Request, que genera una vista
   previa en Vercel antes de integrarse.
+- **Integración continua** con GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)):
+  en cada Pull Request corre la prueba de integración y la verificación del contrato
+  OpenAPI de la API, compila el sitio web y ejecuta el análisis y las pruebas de la app.
 - Cada hito se marca con una etiqueta versionada (por ejemplo, `v0.1.0`: MVP con
   base de datos operativa).
 
@@ -187,7 +191,10 @@ Backlog, Sprint Backlog, Definition of Done y retrospectivas.
   leen la base de datos directamente; las reglas de Firestore niegan todo acceso
   desde clientes.
 - **API REST** con respuestas `{ data, error, meta }`, autenticación JWT (acceso de
-  15 minutos y renovación de 30 días) y control de acceso por plan.
+  15 minutos y renovación de 30 días, rotada en cada uso y revocada al cerrar sesión),
+  límite de intentos con contador compartido en Firestore y control de acceso por plan.
+- **Escrituras consistentes:** los contadores del alumno (cuota, medallas) se guardan
+  con transacciones, sin perder cambios cuando la app y la web se usan a la vez.
 - **Un solo servidor Express** para ambos destinos: en Vercel se ejecuta a través de
   un adaptador delgado (`api/index.js`) y en Docker como servidor estándar.
 - **API y sitio web en proyectos separados**, con dominios, variables y permisos
@@ -228,5 +235,5 @@ organizan en una carpeta por integrante.
 - [Innovación](docs/innovacion.md)
 - [Despliegue en Vercel](docs/despliegue-vercel.md)
 - [Documentación de la API (OpenAPI)](docs/documentacion-api.md)
-- [Seguridad: estado y pendientes](docs/seguridad-pendiente.md)
+- [Seguridad: informe de cierre](docs/seguridad-pendiente.md)
 - [Artefactos Scrum](docs/scrum)
