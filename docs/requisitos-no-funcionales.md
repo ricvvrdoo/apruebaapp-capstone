@@ -20,7 +20,7 @@ cumplido; tiene un elemento del [Product Backlog](scrum/product-backlog.md) asoc
 | RNF-06 | Las respuestas incluyen cabeceras de seguridad | `helmet` en la API; CSP y cabeceras en el sitio web | Verificado | `src/index.js`, `vercel.json` del sitio web |
 | RNF-07 | Los clientes no acceden directamente a la base de datos | Reglas de Firestore que niegan toda lectura y escritura | Verificado | `firestore.rules` desplegado |
 | RNF-08 | Las credenciales nunca se versionan | Claves solo como variables de entorno; `.gitignore` excluye claves de Firebase y `.env` | Verificado | `.gitignore`, guía de despliegue |
-| RNF-09 | El inicio de sesión resiste intentos masivos | Tras varios intentos fallidos responde `429` por un período, con contador en almacén compartido | Meta | PB-07 |
+| RNF-09 | El inicio de sesión resiste intentos masivos | Tras varios intentos fallidos responde `429` por un período, con contador en almacén compartido | Verificado | PB-07, secciones [27] y [28] de la prueba |
 | RNF-10 | Cerrar sesión invalida los tokens | Rotación del token de renovación y revocación al cerrar sesión | Verificado | PB-08, secciones [19] y [29] de la prueba |
 
 ## Privacidad
@@ -28,7 +28,7 @@ cumplido; tiene un elemento del [Product Backlog](scrum/product-backlog.md) asoc
 | ID | Requisito | Criterio de aceptación | Estado | Evidencia |
 |---|---|---|---|---|
 | RNF-11 | El tratamiento de datos se ajusta a la Ley 21.719, considerando que hay usuarios menores de edad | Se recolectan solo los datos necesarios para la práctica y no se exponen datos de otros alumnos | Parcial | Respuestas públicas sin datos personales ajenos |
-| RNF-12 | El alumno puede obtener sus datos y eliminar su cuenta | Exportación completa de datos y eliminación de la cuenta con sus datos asociados | Parcial | `DELETE /me` elimina la cuenta; exportación completa en desarrollo (PB-16) |
+| RNF-12 | El alumno puede obtener sus datos y eliminar su cuenta | Exportación completa de datos y eliminación de la cuenta con sus datos asociados | Verificado | `GET /me/data-export` y `DELETE /me` (PB-16), sección [27] de la prueba |
 
 ## Eficiencia de desempeño
 
@@ -62,7 +62,7 @@ cumplido; tiene un elemento del [Product Backlog](scrum/product-backlog.md) asoc
 |---|---|---|---|---|
 | RNF-24 | La misma API corre en la nube y en contenedores | Un solo servidor Express: adaptador delgado para Vercel y servidor estándar para Docker | Parcial | `api/index.js`; Docker en PB-21 |
 | RNF-25 | El sistema completo se levanta con un comando | `docker compose up` levanta la API, el sitio web y el emulador de base de datos | Meta | PB-21 |
-| RNF-26 | La app funciona en Android y queda preparada para iOS | Android 6.0 (API 23) o superior; iOS configurado sin compilar (sin Mac) | Parcial | PB-24, PB-26 |
+| RNF-26 | La app funciona en Android y queda preparada para iOS | Android 6.0 (API 23) o superior; iOS configurado, con su compilación como trabajo futuro | Parcial | PB-24, PB-26 |
 
 ## Usabilidad
 

@@ -5,7 +5,9 @@ Tres flujos clave del sistema, tal como están implementados en la rama `main`.
 ## 1. Inicio de sesión y renovación de la sesión
 
 El token de acceso dura 15 minutos y el de renovación, 30 días. Los clientes renuevan
-de forma transparente cuando reciben un `401`.
+de forma transparente cuando reciben un `401`. Cada renovación **rota** el token: el
+usado deja de servir, y reusar uno ya renovado cierra la sesión completa. Cerrar
+sesión revoca el token en el servidor.
 
 ```mermaid
 sequenceDiagram
@@ -32,11 +34,22 @@ sequenceDiagram
     C->>API: GET /me (Authorization: Bearer accessToken)
     API-->>C: 401 AUTH_INVALID
     C->>API: POST /auth/refresh { refreshToken }
-    API->>API: verificar firma y tipo "refresh"
-    API->>DB: obtener usuario
-    API-->>C: 200 { accessToken, refreshToken }
-    C->>API: GET /me (reintento con el nuevo token)
-    API-->>C: 200 { data: perfil }
+    API->>API: verificar firma, tipo "refresh" y vencimiento
+    API->>DB: marcar el token como usado (transacción sobre refreshTokens)
+    alt token ya renovado antes (posible robo)
+        API->>DB: revocar la familia de la sesión
+        API-->>C: 401 REFRESH_TOKEN_REUSED
+    else token vigente
+        API->>DB: registrar el nuevo token de la misma familia
+        API-->>C: 200 { accessToken, refreshToken nuevo }
+        C->>API: GET /me (reintento con el nuevo token)
+        API-->>C: 200 { data: perfil }
+    end
+
+    Note over A,API: Al cerrar sesión
+    C->>API: POST /auth/logout { refreshToken }
+    API->>DB: revocar la familia de la sesión
+    API-->>C: 204
 ```
 
 ## 2. Responder una pregunta

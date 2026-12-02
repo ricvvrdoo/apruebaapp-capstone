@@ -144,7 +144,7 @@ detalle de configuración, variables y verificación está en
 
 - Integrar a `main` despliega a producción; cada Pull Request genera una vista previa.
 - Los secretos se cargan sin imprimirlos en la terminal (ver la guía).
-- El empaquetado en Docker está planificado (PB-21 del
+- El empaquetado en Docker está en curso (PB-21 del
   [Product Backlog](scrum/product-backlog.md)).
 
 ## 8. Operación
@@ -273,7 +273,7 @@ La app no guarda claves en el código: se pasan al compilar con `--dart-define`
 
 | Clave | Uso | Nota |
 |---|---|---|
-| `API_BASE_URL` | URL base de la API | **Obligatoria**: el valor por defecto (`api.staging.aprueba.cl`) aún no existe. Producción: `https://aprueba-api.vercel.app/api/v1`; emulador Android contra la API local: `http://10.0.2.2:4100/api/v1` |
+| `API_BASE_URL` | URL base de la API | Por defecto, la API de producción (`https://aprueba-api.vercel.app/api/v1`). Emulador Android contra la API local: `http://10.0.2.2:4100/api/v1` |
 | `PHONE_AUTH_DEV_TOKEN` | Enviar un token de teléfono de desarrollo en vez del SMS | Activo en modo debug; la API lo acepta solo con `PHONE_AUTH_ALLOW_DEV_TOKEN=true` o `DEMO_MODE=true` |
 | `STRIPE_PUBLISHABLE_KEY`, `STRIPE_MERCHANT_ID` | Pagos | Fuera del alcance del MVP |
 | `GOOGLE_SERVER_CLIENT_ID` | Inicio de sesión con Google | Pendiente de decisión de la empresa |
@@ -299,7 +299,7 @@ falta `database.g.dart` y la app no compila.
   publicar en una tienda falta definir la firma de release: hoy el build de release usa
   la firma de depuración.
 - **iOS:** la carpeta `ios/` aún no existe. Se genera con `flutter create` y se le aplica
-  `setup/ios`, pero no se puede compilar ni firmar sin un equipo Mac con Xcode (PB-26).
+  `setup/ios`; compilar y publicar la app para iPhone queda como trabajo futuro (PB-26).
 - La autenticación por teléfono, las notificaciones push y los pagos requieren los
   archivos de Firebase (`google-services.json`, `GoogleService-Info.plist`) y las claves
   de la empresa; mientras no existan, funcionan en modo de demostración o quedan

@@ -1,4 +1,18 @@
-# Seguridad del backend del alumno: estado y pendientes
+# Seguridad del backend del alumno: informe de cierre
+
+**Estado al 02-12-2026 (`main` en `2d84444`).**
+
+- Los seis hallazgos de seguridad del sistema recibido están cerrados.
+- Se agregaron:
+  - límite de intentos (PB-07);
+  - rotación y revocación del token de renovación (PB-08);
+  - contadores del alumno sin actualizaciones perdidas (T-15);
+  - códigos de error alineados con el documento de la API (T-16).
+- Todo está cubierto por `npm run smoke` (348 verificaciones), que corre en cada Pull
+  Request.
+- `DEMO_MODE` sigue activo hasta después de la presentación final, porque la demo lo usa.
+- Lo que queda en la sección "Pendientes" depende de cuentas o decisiones de la empresa
+  y está fuera del alcance acordado.
 
 Backend: `aprueba/aprueba_student_web/backend`. Los hallazgos de origen están
 listados por la empresa en `backend/ENDPOINTS_GAP.md` ("Hallazgos de seguridad
@@ -76,11 +90,10 @@ Mientras no haya usuarios reales, los atajos de prueba quedan detrás de
 
 **Debe apagarse antes de que entren usuarios reales.**
 
-## Pendientes
+## Pendientes (fuera del alcance acordado)
 
-Postergados a propósito: cuestan más, dependen de cuentas o decisiones que
-todavía no existen, o tocan el frontend. Resolver **antes de tener usuarios
-reales**.
+Dependen de cuentas, dominios o decisiones de la empresa, que no respondió las
+preguntas de alcance. Se resuelven **antes de tener usuarios reales**.
 
 | Pendiente | Qué implica | Por qué se posterga | Depende de |
 |---|---|---|---|

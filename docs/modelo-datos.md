@@ -207,7 +207,7 @@ referencias a otras colecciones, por lo que no aparece en el diagrama.
 |---|---|
 | **Colecciones raíz con referencia al padre** (por ejemplo, `answers.userId`, `groupMembers.groupId`) en lugar de subcolecciones | Permite consultar entre padres (todas las respuestas de una pregunta, todos los grupos de un alumno) con un solo índice, y mantiene una sola API de acceso (`data/repo.js`) para el driver en memoria y el de Firestore |
 | **Sin joins**: cada pantalla se resuelve con consultas por campo y documentos que guardan los datos que se muestran (por ejemplo, `posts.authorName`) | Firestore no tiene joins; desnormalizar evita lecturas adicionales por elemento de una lista |
-| **Cuota y medallas embebidas en `users`** (`quota`, `medals`, `bonuses`) | Se leen en cada solicitud del alumno; embeberlas evita una lectura extra |
+| **Cuota y medallas embebidas en `users`** (`quota`, `medals`, `bonuses`) | Se leen en cada solicitud del alumno; embeberlas evita una lectura extra. Se guardan con una transacción que relee el documento y aplica solo lo que cambió la petición (`lib/userStore.js`), para no perder cambios simultáneos |
 | **`questions.rand`**, número aleatorio fijo asignado al importar | Elegir una pregunta al azar con el índice (published, testId, rand) leyendo como máximo 20 documentos, en vez de las 1.365 preguntas del banco |
 | **Identificadores deterministas** en `questions` y `answers` | Reimportar el banco no duplica preguntas, y una misma respuesta no puede registrarse dos veces (creación atómica) |
 | **Sin acceso directo desde clientes** | Las reglas niegan toda lectura y escritura: solo la API accede, con el Admin SDK |
@@ -240,10 +240,14 @@ Cantidad de documentos en producción al 23-10-2026.
 | | `messages` | 4 | Mensajes del chat | `conversationId`, `senderId` |
 | Catálogo | `plans` | 3 | Planes de pago y sus límites | — |
 | | `features` | 6 | Características que se muestran en los planes | — |
+| Seguridad | `rateLimits` | Variable | Contadores del límite de intentos; el id es un hash del correo, la IP o el alumno | — |
+| | `refreshTokens` | Variable | Un registro por token de renovación emitido (jti, familia, uso y revocación); nunca guarda el token | `userId` |
 
 El código define además colecciones que se crean con el uso (por ejemplo,
 `corrections`, `groupInvitations`, `devices`, `benefitRedemptions`); no aparecen en la
-tabla porque aún no tienen documentos en producción.
+tabla porque aún no tienen documentos en producción. Las de seguridad (`rateLimits`,
+`refreshTokens`) varían con el uso y tienen el campo `expiresAt` para borrar los
+registros vencidos con una política TTL de Firestore.
 
 ## Índices
 
