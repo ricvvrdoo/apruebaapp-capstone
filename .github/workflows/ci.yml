@@ -1,0 +1,73 @@
+# Integración continua: en cada Pull Request y en cada cambio a main se prueba la
+# API, se compila el sitio web y se prueban la app.
+# No necesita secretos: la API corre con el driver en memoria y los datos de ejemplo
+# (seed:ejemplo), y la app no se conecta a ningún servidor en sus pruebas.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API · smoke y contrato OpenAPI
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: aprueba/aprueba_student_web/backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: aprueba/aprueba_student_web/backend/package-lock.json
+      - run: npm ci
+      - name: Datos de ejemplo (sin Firebase)
+        run: npm run seed:ejemplo
+      - name: Prueba de integración (incluye las correcciones de seguridad)
+        run: npm run smoke
+      - name: Todas las rutas documentadas en OpenAPI
+        run: npm run openapi:verificar
+
+  web:
+    name: Sitio web · compilación
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: aprueba/aprueba_student_web/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: aprueba/aprueba_student_web/frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  app:
+    name: App · análisis y pruebas
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: aprueba/aprueba_app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Código generado (Drift, modelos)
+        run: dart run build_runner build --delete-conflicting-outputs
+      - run: flutter analyze
+      - run: flutter test
