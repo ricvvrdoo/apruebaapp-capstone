@@ -43,6 +43,28 @@ El límite de `GET /search` (30 por minuto por alumno) sigue en memoria: frena
 ráfagas por instancia, que es suficiente para una búsqueda que solo lee datos del
 propio alumno.
 
+## Rotación y revocación del token de renovación (`sec/rotacion-tokens`, PB-08)
+
+Cada token de renovación lleva un identificador único (`jti`) y la familia de la
+sesión (`fam`), y se registra en la colección `refreshTokens` (sin guardar el token).
+
+| Situación | Respuesta |
+|---|---|
+| `POST /auth/refresh` con un token vigente | `200` con un par nuevo; el token usado queda marcado y deja de servir |
+| Reuso de un token ya renovado dentro de 30 segundos (dos pestañas o peticiones a la vez) | `401 REFRESH_TOKEN_INVALID`, sin cerrar la sesión |
+| Reuso pasado ese margen (posible robo) | `401 REFRESH_TOKEN_REUSED` y se revoca la familia completa: el alumno vuelve a iniciar sesión |
+| Token vencido | `401 REFRESH_TOKEN_EXPIRED` |
+| Token emitido antes de la rotación (sin `jti`) | `401 REFRESH_TOKEN_INVALID`: hay que iniciar sesión una vez |
+| `POST /auth/logout` con `refreshToken` | Revoca esa familia (aunque el token esté vencido), solo si es del propio alumno. Sin `refreshToken` responde `204` igual, por compatibilidad |
+| Cambio de contraseña (`/auth/password/reset`) o cuenta suspendida | Se revocan las sesiones abiertas del alumno |
+
+La marca de uso se hace con una transacción: de dos renovaciones simultáneas, solo
+una encuentra el token sin usar. El sitio web hace una sola renovación a la vez y
+relee el token si otra pestaña ya lo rotó; la app ya lo hacía. Ambos envían el
+`refreshToken` al cerrar sesión. El campo `expiresAt` permite una política TTL de
+Firestore para borrar los registros vencidos. Eliminar la cuenta borra sus
+registros. Pruebas en `npm run smoke`, secciones `[19]` y `[29]`.
+
 ## `DEMO_MODE`
 
 Mientras no haya usuarios reales, los atajos de prueba quedan detrás de
@@ -63,7 +85,6 @@ reales**.
 | Pendiente | Qué implica | Por qué se posterga | Depende de |
 |---|---|---|---|
 | Refresh token en cookie `httpOnly` en web | Cambiar backend y frontend web; CORS con credenciales | Lo exige `Aprueba_API_Backend.docx`. Toca el frontend y el login que se está probando. | — |
-| Rotación y revocación de refresh tokens | Registrar los tokens emitidos en Firestore; invalidar al renovar y en el logout | Hoy duran 30 días y el logout no los revoca. Suma lecturas y escrituras por renovación. | — |
 | Verificar los idToken de Google y Apple en `/auth/social` | Clientes OAuth en Google Cloud y Apple Developer | Apple Developer cuesta US$99 al año. | **Empresa**: ¿login social en el MVP? |
 | Firma del webhook de Stripe | `stripe.webhooks.constructEvent` sobre el cuerpo crudo | Pagos fuera del alcance. | **Empresa**: ¿se implementan pagos? |
 | Teléfono con Firebase Auth real | Números de prueba en Firebase Auth; app Flutter conectada a Firebase | Depende de integrar la app Flutter. | — |

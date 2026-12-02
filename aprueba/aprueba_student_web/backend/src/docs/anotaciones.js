@@ -147,9 +147,11 @@ export const EXTRA = {
     nota: '**Límite:** 5 exportaciones por alumno por hora; después responde 429 EXPORT_RATE_LIMITED con Retry-After.',
   },
   'GET /health': { descripcion: 'Indica si el servicio responde y qué driver de datos usa.' },
-  // Diferencia conocida con el documento: se aclara en vez de documentar algo que no ocurre.
   'POST /auth/logout': {
-    nota: '**Diferencia con el documento:** la implementación actual no revoca el refresh token; sigue siendo válido hasta que expira (30 días). Pendiente en docs/seguridad-pendiente.md.',
+    nota: '**Revocación:** con `refreshToken` en el cuerpo, cierra esa sesión en el servidor: ese token y los que se renovaron desde él dejan de servir (aunque esté vencido). Solo revoca tokens del propio alumno. Sin `refreshToken` responde 204 igual, por compatibilidad con clientes anteriores, y el token sigue vigente hasta expirar.',
+  },
+  'POST /auth/refresh': {
+    nota: '**Rotación:** cada renovación entrega un `refreshToken` nuevo y el usado deja de servir. Reusar un token ya renovado responde 401 REFRESH_TOKEN_INVALID si ocurre en los 30 segundos siguientes (dos pestañas a la vez) y 401 REFRESH_TOKEN_REUSED después: en ese caso se cierra la sesión completa por posible robo. Un token vencido responde 401 REFRESH_TOKEN_EXPIRED. Cambiar la contraseña o suspender la cuenta cierra las sesiones abiertas.',
   },
   'POST /auth/phone/send-code': {
     descripcion: 'Valida el teléfono en formato E.164 y deriva el país y el idioma del prefijo (+56 → CL/es, +44 → UK/en). No envía el SMS: lo envía el cliente con Firebase Auth. Responde 422 COUNTRY_NOT_SUPPORTED fuera de CL y UK.',

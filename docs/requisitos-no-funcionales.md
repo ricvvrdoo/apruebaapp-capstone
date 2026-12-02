@@ -21,7 +21,7 @@ cumplido; tiene un elemento del [Product Backlog](scrum/product-backlog.md) asoc
 | RNF-07 | Los clientes no acceden directamente a la base de datos | Reglas de Firestore que niegan toda lectura y escritura | Verificado | `firestore.rules` desplegado |
 | RNF-08 | Las credenciales nunca se versionan | Claves solo como variables de entorno; `.gitignore` excluye claves de Firebase y `.env` | Verificado | `.gitignore`, guía de despliegue |
 | RNF-09 | El inicio de sesión resiste intentos masivos | Tras varios intentos fallidos responde `429` por un período, con contador en almacén compartido | Meta | PB-07 |
-| RNF-10 | Cerrar sesión invalida los tokens | Rotación del token de renovación y revocación al cerrar sesión | Meta | PB-08 |
+| RNF-10 | Cerrar sesión invalida los tokens | Rotación del token de renovación y revocación al cerrar sesión | Verificado | PB-08, secciones [19] y [29] de la prueba |
 
 ## Privacidad
 

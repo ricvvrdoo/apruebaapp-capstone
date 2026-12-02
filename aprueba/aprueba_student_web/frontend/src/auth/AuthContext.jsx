@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import { api, setTokens, clearTokens, hasSession, setAuthFailHandler } from '../api/client.js';
+import { api, setTokens, clearTokens, hasSession, setAuthFailHandler, currentRefreshToken } from '../api/client.js';
 import { makeL } from '../i18n.js';
 
 const Ctx = createContext(null);
@@ -29,7 +29,8 @@ export function AuthProvider({ children }) {
   useEffect(() => { document.documentElement.lang = lang; localStorage.setItem('aprueba_lang', lang); }, [lang]);
 
   const logout = useCallback(async () => {
-    try { await api.post('/auth/logout', {}); } catch {}
+    // Con el refresh token, el servidor cierra la sesion y ese token deja de servir.
+    try { await api.post('/auth/logout', { refreshToken: currentRefreshToken() }); } catch {}
     clearTokens(); setUser(null);
   }, []);
 

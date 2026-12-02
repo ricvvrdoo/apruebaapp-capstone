@@ -117,8 +117,10 @@ class AuthRepository {
       _api.post(Endpoints.passwordReset, skipAuth: true, body: {'token': token, 'password': password});
 
   Future<void> logout() async {
+    // Con el refresh token, el servidor cierra la sesion y ese token deja de servir.
+    final refresh = await _storage.refreshToken;
     try {
-      await _api.post(Endpoints.logout);
+      await _api.post(Endpoints.logout, body: {if (refresh != null) 'refreshToken': refresh});
     } catch (_) {/* cerrar igual localmente */}
     await _storage.clear();
     await _db.wipe();

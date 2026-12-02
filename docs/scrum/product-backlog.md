@@ -23,7 +23,7 @@ los implementaron; sus puntos se estimaron al crear este backlog.
 | PB-05 | Impedir activar planes de pago sin pagar | M | 3 | 1 | Ricardo | Terminado (PR #4) |
 | PB-06 | Secreto JWT obligatorio, invitaciones seguras, CORS y cabeceras | M | 5 | 1 | Ricardo | Terminado (PR #4, #10, #11) |
 | PB-07 | Límite de intentos en el inicio de sesión | M | 5 | 3 | Ricardo | Terminado (rama `sec/limite-intentos`) |
-| PB-08 | Rotación y revocación de los tokens de renovación | M | 5 | 3 | Ricardo | Pendiente |
+| PB-08 | Rotación y revocación de los tokens de renovación | M | 5 | 3 | Ricardo | Terminado |
 | PB-09 | Endurecimiento de la API: algoritmo JWT fijo, cuentas suspendidas, tamaño máximo de solicitud y regalo de medallas | S | 3 | 3 | Elías | En revisión |
 | **Calidad** |||||||
 | PB-10 | Evitar respuestas duplicadas por doble envío | M | 3 | 1 | Ricardo | Terminado (PR #6) |
@@ -50,7 +50,7 @@ los implementaron; sus puntos se estimaron al crear este backlog.
 | **Cierre** |||||||
 | PB-27 | Presentación final y demostración | M | 3 | Cierre | Elías | En curso |
 
-**Avance:** 14 de 27 elementos terminados (63 de 125 puntos).
+**Avance:** 15 de 27 elementos terminados (68 de 125 puntos).
 
 ## Historias y criterios de aceptación
 
@@ -101,8 +101,9 @@ contra intentos masivos de contraseña.
 
 **PB-08 · Rotación de tokens.** Como estudiante, quiero que cerrar sesión invalide mis
 tokens.
-- Cada renovación entrega un token nuevo e invalida el anterior.
-- El cierre de sesión revoca el token de renovación.
+- Cada renovación entrega un token nuevo e invalida el anterior. Cumplido.
+- El cierre de sesión revoca el token de renovación. Cumplido.
+- Reusar un token ya renovado cierra la sesión completa (posible robo). Cumplido.
 
 **PB-09 · Endurecimiento de la API.** Como empresa, quiero cerrar validaciones
 adicionales detectadas en la revisión.

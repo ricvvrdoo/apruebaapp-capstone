@@ -494,8 +494,12 @@ results.push('\n[19] Refresh de cuentas suspendidas');
   let r = await call('POST', '/auth/refresh', { body: { refreshToken: juan.refreshToken } });
   check('refresh de una cuenta suspendida -> 403 ACCOUNT_SUSPENDED', r.status === 403 && r.json?.error?.code === 'ACCOUNT_SUSPENDED', `(${r.status})`);
   await patchUser(COLS.users, 'usr_juan', { state: 'active' });
+  // Suspender cierra la sesion: al reactivar, el token anterior ya no sirve y hay que entrar de nuevo.
   r = await call('POST', '/auth/refresh', { body: { refreshToken: juan.refreshToken } });
-  check('reactivada la cuenta, el refresh vuelve a funcionar', r.status === 200, `(${r.status})`);
+  check('reactivada la cuenta, la sesion anterior sigue cerrada', r.status === 401, `(${r.status})`);
+  const otra = (await call('POST', '/auth/login', { body: { email: 'juan@correo.cl', password: 'demo1234' } })).json.data;
+  r = await call('POST', '/auth/refresh', { body: { refreshToken: otra.refreshToken } });
+  check('reactivada la cuenta, una sesion nueva renueva', r.status === 200, `(${r.status})`);
 }
 
 results.push('\n[20] JWT: solo se acepta el algoritmo HS256');
@@ -959,6 +963,88 @@ results.push('\n[28] Limite de intentos (contador compartido en la base)');
   // Lo que corre despues (openapi:generar) no debe heredar los bloqueos.
   const { del: delDoc } = await import('../data/repo.js');
   for (const d of await listDocs(COL28.rateLimits)) await delDoc(COL28.rateLimits, d.id);
+}
+
+results.push('\n[29] Rotacion y revocacion del token de renovacion');
+{
+  const { list: listDocs, patch: patchDoc, set: setDoc, get: getDoc, COL: C29 } = await import('../data/repo.js');
+  const jwtLib = (await import('jsonwebtoken')).default;
+  const secret = process.env.JWT_SECRET || 'dev-secret';
+  const entrar = async (email) => (await call('POST', '/auth/login', { body: { email, password: 'demo1234' } })).json.data;
+  const renovar = (refreshToken) => call('POST', '/auth/refresh', { body: { refreshToken } });
+  const jtiDe = (t) => jwtLib.decode(t).jti;
+  const desc = (x) => `(${x.status} ${x.json?.error?.code || ''})`;
+
+  // Cada renovacion entrega un token nuevo y el usado deja de servir.
+  const s = await entrar('demo@aprueba.cl');
+  const p = jwtLib.decode(s.refreshToken);
+  check('login: el refresh token trae jti y familia', !!p.jti && !!p.fam);
+  let r = await renovar(s.refreshToken);
+  const rt2 = r.json?.data?.refreshToken;
+  check('refresh: 200 y entrega un refresh token distinto', r.status === 200 && rt2 && rt2 !== s.refreshToken, desc(r));
+  check('refresh: el nuevo token es de la misma familia', jwtLib.decode(rt2).fam === p.fam);
+  r = await renovar(rt2);
+  const rt3 = r.json?.data?.refreshToken;
+  check('refresh: el segundo token tambien renueva', r.status === 200 && !!rt3, desc(r));
+
+  // Reuso inmediato (carrera de dos pestanas): 401 sin cerrar la sesion.
+  r = await renovar(s.refreshToken);
+  check('reuso dentro del margen -> 401 REFRESH_TOKEN_INVALID', r.status === 401 && r.json?.error?.code === 'REFRESH_TOKEN_INVALID', desc(r));
+  r = await renovar(rt3);
+  const rt4 = r.json?.data?.refreshToken;
+  check('...y la sesion sigue viva: el token vigente renueva', r.status === 200 && !!rt4, desc(r));
+
+  // Reuso pasado el margen (token robado): se revoca toda la familia.
+  await patchDoc(C29.refreshTokens, jtiDe(rt2), { usedAt: new Date(Date.now() - 5 * 60 * 1000).toISOString() });
+  r = await renovar(rt2);
+  check('reuso pasado el margen -> 401 REFRESH_TOKEN_REUSED', r.status === 401 && r.json?.error?.code === 'REFRESH_TOKEN_REUSED', desc(r));
+  r = await renovar(rt4);
+  check('...y se revoca la familia: el token vigente tampoco sirve', r.status === 401, desc(r));
+
+  // Cierre de sesion con el refresh token: lo revoca en el servidor.
+  const l = await entrar('camila@correo.cl');
+  r = await call('POST', '/auth/logout', { token: l.accessToken, body: { refreshToken: l.refreshToken } });
+  check('logout con refreshToken -> 204', r.status === 204, desc(r));
+  r = await renovar(l.refreshToken);
+  check('tras el logout, ese refresh token -> 401', r.status === 401, desc(r));
+
+  // Compatibilidad: sin refreshToken sigue respondiendo 204.
+  const c = await entrar('camila@correo.cl');
+  r = await call('POST', '/auth/logout', { token: c.accessToken });
+  check('logout sin refreshToken -> 204 (clientes anteriores)', r.status === 204, desc(r));
+  r = await call('POST', '/auth/logout', { token: c.accessToken, body: { refreshToken: 123 } });
+  check('logout con refreshToken que no es texto -> 400', r.status === 400, desc(r));
+
+  // No se puede cerrar la sesion de otro alumno con su token.
+  const ajena = await entrar('juan@correo.cl');
+  r = await call('POST', '/auth/logout', { token: c.accessToken, body: { refreshToken: ajena.refreshToken } });
+  r = await renovar(ajena.refreshToken);
+  check('logout con el refresh token de otro alumno no lo revoca', r.status === 200, desc(r));
+
+  // Vencido, sin jti (emitido antes de la rotacion) o con otro tipo.
+  const vencido = jwtLib.sign({ sub: 'usr_demo', typ: 'refresh', jti: 'x', fam: 'y' }, secret, { algorithm: 'HS256', expiresIn: -10 });
+  r = await renovar(vencido);
+  check('refresh vencido -> 401 REFRESH_TOKEN_EXPIRED', r.status === 401 && r.json?.error?.code === 'REFRESH_TOKEN_EXPIRED', desc(r));
+  const antiguo = jwtLib.sign({ sub: 'usr_demo', typ: 'refresh' }, secret, { algorithm: 'HS256', expiresIn: 600 });
+  r = await renovar(antiguo);
+  check('refresh sin jti (anterior a la rotacion) -> 401 REFRESH_TOKEN_INVALID', r.status === 401 && r.json?.error?.code === 'REFRESH_TOKEN_INVALID', desc(r));
+  r = await renovar(s.accessToken);
+  check('un access token no sirve para renovar -> 401', r.status === 401, desc(r));
+
+  // Una contrasena nueva cierra todas las sesiones del alumno.
+  const j1 = await entrar('juan@correo.cl');
+  const j2 = await entrar('juan@correo.cl');
+  const juanDoc = await getDoc(C29.users, 'usr_juan');
+  await setDoc(C29.users, 'usr_juan', { ...juanDoc, resetToken: 'reset-smoke-29' });
+  r = await call('POST', '/auth/password/reset', { body: { token: 'reset-smoke-29', password: 'demo1234' } });
+  check('password/reset -> 200', r.status === 200, desc(r));
+  const tras = await Promise.all([renovar(j1.refreshToken), renovar(j2.refreshToken)]);
+  check('tras cambiar la contrasena, todas sus sesiones -> 401', tras.every((x) => x.status === 401), tras.map(desc).join(' '));
+
+  // El registro guarda el jti y la familia, nunca el token.
+  const docs = await listDocs(C29.refreshTokens);
+  check('refreshTokens: hay un registro por token emitido', docs.length >= 8, String(docs.length));
+  check('refreshTokens: no guarda los tokens', !JSON.stringify(docs).includes('eyJ'));
 }
 
 console.log(results.join('\n'));

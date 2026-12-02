@@ -411,7 +411,7 @@
         ],
         "operationId": "postAuthLogout",
         "summary": "Cerrar sesión",
-        "description": "Cierra la sesión actual invalidando el refresh token asociado al dispositivo.\n\n**Diferencia con el documento:** la implementación actual no revoca el refresh token; sigue siendo válido hasta que expira (30 días). Pendiente en docs/seguridad-pendiente.md.",
+        "description": "Cierra la sesión actual invalidando el refresh token asociado al dispositivo.\n\n**Revocación:** con `refreshToken` en el cuerpo, cierra esa sesión en el servidor: ese token y los que se renovaron desde él dejan de servir (aunque esté vencido). Solo revoca tokens del propio alumno. Sin `refreshToken` responde 204 igual, por compatibilidad con clientes anteriores, y el token sigue vigente hasta expirar.",
         "security": [
           {
             "bearerAuth": []
@@ -426,7 +426,7 @@
                 "properties": {
                   "refreshToken": {
                     "type": "string",
-                    "description": "Token a invalidar; si se omite se usa el del dispositivo actual. (Definido en Aprueba_API_Backend.docx; la implementación actual no lo usa.)"
+                    "description": "Token a invalidar; si se omite se usa el del dispositivo actual."
                   }
                 }
               }
@@ -436,6 +436,34 @@
         "responses": {
           "204": {
             "description": "Sin contenido."
+          },
+          "400": {
+            "description": "`VALIDATION_ERROR`: refreshToken debe ser texto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR",
+                    "value": {
+                      "data": null,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "refreshToken debe ser texto",
+                        "details": [],
+                        "field": null
+                      },
+                      "meta": {
+                        "requestId": "req_0a1b2c3d4e5f",
+                        "timestamp": "2026-09-30T12:00:00.000Z"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
           "401": {
             "description": "`AUTH_REQUIRED`: Falta el token de acceso\n\n`AUTH_INVALID`: Tipo de token invalido",
@@ -1207,7 +1235,7 @@
         ],
         "operationId": "postAuthRefresh",
         "summary": "Renovar el access token",
-        "description": "Emite un nuevo par de tokens a partir de un refresh token válido. Implementa rotación: el refresh token anterior queda invalidado.",
+        "description": "Emite un nuevo par de tokens a partir de un refresh token válido. Implementa rotación: el refresh token anterior queda invalidado.\n\n**Rotación:** cada renovación entrega un `refreshToken` nuevo y el usado deja de servir. Reusar un token ya renovado responde 401 REFRESH_TOKEN_INVALID si ocurre en los 30 segundos siguientes (dos pestañas a la vez) y 401 REFRESH_TOKEN_REUSED después: en ese caso se cierra la sesión completa por posible robo. Un token vencido responde 401 REFRESH_TOKEN_EXPIRED. Cambiar la contraseña o suspender la cuenta cierra las sesiones abiertas.",
         "security": [],
         "requestBody": {
           "required": true,
@@ -1283,8 +1311,8 @@
                   },
                   "error": null,
                   "meta": {
-                    "requestId": "req_97080ffe-f36",
-                    "timestamp": "2026-10-02T21:18:55.352Z"
+                    "requestId": "req_6afc5f81-a4b",
+                    "timestamp": "2026-12-02T02:07:43.244Z"
                   }
                 }
               }
@@ -1319,7 +1347,7 @@
             }
           },
           "401": {
-            "description": "`REFRESH_TOKEN_INVALID`: El refresh token es invalido\n\n`REFRESH_TOKEN_EXPIRED`: El refresh token expiró; debe iniciar sesión nuevamente. (Definido en Aprueba_API_Backend.docx; la implementación actual no lo usa.)",
+            "description": "`REFRESH_TOKEN_INVALID`: La sesion fue cerrada; inicia sesion de nuevo\n\n`REFRESH_TOKEN_REUSED`: La sesion se cerro por seguridad; inicia sesion de nuevo\n\n`REFRESH_TOKEN_EXPIRED`: El refresh token expiro; inicia sesion de nuevo",
             "content": {
               "application/json": {
                 "schema": {
@@ -1332,7 +1360,23 @@
                       "data": null,
                       "error": {
                         "code": "REFRESH_TOKEN_INVALID",
-                        "message": "El refresh token es invalido",
+                        "message": "La sesion fue cerrada; inicia sesion de nuevo",
+                        "details": [],
+                        "field": null
+                      },
+                      "meta": {
+                        "requestId": "req_0a1b2c3d4e5f",
+                        "timestamp": "2026-09-30T12:00:00.000Z"
+                      }
+                    }
+                  },
+                  "REFRESH_TOKEN_REUSED": {
+                    "summary": "REFRESH_TOKEN_REUSED",
+                    "value": {
+                      "data": null,
+                      "error": {
+                        "code": "REFRESH_TOKEN_REUSED",
+                        "message": "La sesion se cerro por seguridad; inicia sesion de nuevo",
                         "details": [],
                         "field": null
                       },
@@ -1348,7 +1392,35 @@
                       "data": null,
                       "error": {
                         "code": "REFRESH_TOKEN_EXPIRED",
-                        "message": "El refresh token expiró; debe iniciar sesión nuevamente. (Definido en Aprueba_API_Backend.docx; la implementación actual no lo usa.)",
+                        "message": "El refresh token expiro; inicia sesion de nuevo",
+                        "details": [],
+                        "field": null
+                      },
+                      "meta": {
+                        "requestId": "req_0a1b2c3d4e5f",
+                        "timestamp": "2026-09-30T12:00:00.000Z"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`ACCOUNT_SUSPENDED`: La cuenta esta suspendida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "ACCOUNT_SUSPENDED": {
+                    "summary": "ACCOUNT_SUSPENDED",
+                    "value": {
+                      "data": null,
+                      "error": {
+                        "code": "ACCOUNT_SUSPENDED",
+                        "message": "La cuenta esta suspendida",
                         "details": [],
                         "field": null
                       },
