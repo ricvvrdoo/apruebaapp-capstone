@@ -2106,7 +2106,7 @@
             }
           },
           "409": {
-            "description": "`PHONE_ALREADY_IN_USE`: Ya existe una cuenta con ese telefono\n\n`ACCOUNT_USES_PASSWORD`: Esa cuenta usa correo y contrasena; inicia sesion con ellos\n\n`EMAIL_LINKED_OTHER_PROVIDER`: El correo ya está asociado a otro método de acceso. (Definido en Aprueba_API_Backend.docx; la implementación actual no lo usa.)",
+            "description": "`PHONE_ALREADY_IN_USE`: Ya existe una cuenta con ese telefono\n\n`EMAIL_LINKED_OTHER_PROVIDER`: Esa cuenta usa correo y contrasena; inicia sesion con ellos",
             "content": {
               "application/json": {
                 "schema": {
@@ -2129,29 +2129,13 @@
                       }
                     }
                   },
-                  "ACCOUNT_USES_PASSWORD": {
-                    "summary": "ACCOUNT_USES_PASSWORD",
-                    "value": {
-                      "data": null,
-                      "error": {
-                        "code": "ACCOUNT_USES_PASSWORD",
-                        "message": "Esa cuenta usa correo y contrasena; inicia sesion con ellos",
-                        "details": [],
-                        "field": null
-                      },
-                      "meta": {
-                        "requestId": "req_0a1b2c3d4e5f",
-                        "timestamp": "2026-09-30T12:00:00.000Z"
-                      }
-                    }
-                  },
                   "EMAIL_LINKED_OTHER_PROVIDER": {
                     "summary": "EMAIL_LINKED_OTHER_PROVIDER",
                     "value": {
                       "data": null,
                       "error": {
                         "code": "EMAIL_LINKED_OTHER_PROVIDER",
-                        "message": "El correo ya está asociado a otro método de acceso. (Definido en Aprueba_API_Backend.docx; la implementación actual no lo usa.)",
+                        "message": "Esa cuenta usa correo y contrasena; inicia sesion con ellos",
                         "details": [],
                         "field": null
                       },
@@ -2990,20 +2974,20 @@
             }
           },
           "400": {
-            "description": "`INVALID_PLAN`: El plan o ciclo indicado no existe\n\n`VALIDATION_ERROR`: Algún campo no supera la validación. (Definido en Aprueba_API_Backend.docx; la implementación actual no lo usa.)",
+            "description": "`VALIDATION_ERROR`: … es obligatorio\n\n`INVALID_PLAN`: El plan o ciclo indicado no existe",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 },
                 "examples": {
-                  "INVALID_PLAN": {
-                    "summary": "INVALID_PLAN",
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR",
                     "value": {
                       "data": null,
                       "error": {
-                        "code": "INVALID_PLAN",
-                        "message": "El plan o ciclo indicado no existe",
+                        "code": "VALIDATION_ERROR",
+                        "message": "… es obligatorio",
                         "details": [],
                         "field": null
                       },
@@ -3013,13 +2997,13 @@
                       }
                     }
                   },
-                  "VALIDATION_ERROR": {
-                    "summary": "VALIDATION_ERROR",
+                  "INVALID_PLAN": {
+                    "summary": "INVALID_PLAN",
                     "value": {
                       "data": null,
                       "error": {
-                        "code": "VALIDATION_ERROR",
-                        "message": "Algún campo no supera la validación. (Definido en Aprueba_API_Backend.docx; la implementación actual no lo usa.)",
+                        "code": "INVALID_PLAN",
+                        "message": "El plan o ciclo indicado no existe",
                         "details": [],
                         "field": null
                       },
@@ -9486,7 +9470,7 @@
             }
           },
           "400": {
-            "description": "`VALIDATION_ERROR`: Algún campo no supera la validación. (Definido en Aprueba_API_Backend.docx; la implementación actual no lo usa.)",
+            "description": "`VALIDATION_ERROR`: name debe ser texto de 1 a 80 caracteres",
             "content": {
               "application/json": {
                 "schema": {
@@ -9499,7 +9483,7 @@
                       "data": null,
                       "error": {
                         "code": "VALIDATION_ERROR",
-                        "message": "Algún campo no supera la validación. (Definido en Aprueba_API_Backend.docx; la implementación actual no lo usa.)",
+                        "message": "name debe ser texto de 1 a 80 caracteres",
                         "details": [],
                         "field": null
                       },
@@ -14617,36 +14601,20 @@
             }
           },
           "400": {
-            "description": "`INVALID_PLAN`: El plan indicado no existe\n\n`VALIDATION_ERROR`: Algún campo no supera la validación. (Definido en Aprueba_API_Backend.docx; la implementación actual no lo usa.)",
+            "description": "`VALIDATION_ERROR`: El plan indicado no existe",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 },
                 "examples": {
-                  "INVALID_PLAN": {
-                    "summary": "INVALID_PLAN",
-                    "value": {
-                      "data": null,
-                      "error": {
-                        "code": "INVALID_PLAN",
-                        "message": "El plan indicado no existe",
-                        "details": [],
-                        "field": null
-                      },
-                      "meta": {
-                        "requestId": "req_0a1b2c3d4e5f",
-                        "timestamp": "2026-09-30T12:00:00.000Z"
-                      }
-                    }
-                  },
                   "VALIDATION_ERROR": {
                     "summary": "VALIDATION_ERROR",
                     "value": {
                       "data": null,
                       "error": {
                         "code": "VALIDATION_ERROR",
-                        "message": "Algún campo no supera la validación. (Definido en Aprueba_API_Backend.docx; la implementación actual no lo usa.)",
+                        "message": "El plan indicado no existe",
                         "details": [],
                         "field": null
                       },
