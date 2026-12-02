@@ -31,6 +31,7 @@ class _QuotaUnlockScreenState extends ConsumerState<QuotaUnlockScreen> {
           );
       ref.invalidate(quotaProvider);
       ref.invalidate(meProvider);
+      ref.invalidate(medalWalletProvider);
       if (mounted) context.go('/home');
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));

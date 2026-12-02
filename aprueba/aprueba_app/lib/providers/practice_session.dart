@@ -93,6 +93,7 @@ class PracticeSession extends Notifier<PracticeSessionState> {
     ref.invalidate(quotaProvider);
     ref.invalidate(progressSummaryProvider);
     ref.invalidate(meProvider); // la racha cambia al practicar
+    ref.invalidate(medalWalletProvider);
     return result;
   }
 }

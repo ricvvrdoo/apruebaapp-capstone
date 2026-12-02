@@ -31,6 +31,7 @@ class _GiftScreenState extends ConsumerState<GiftScreen> {
       await ref.read(medalsRepositoryProvider).sendGifts(recipients);
       ref.invalidate(giftStateProvider);
       ref.invalidate(meProvider);
+      ref.invalidate(medalWalletProvider);
       setState(_qty.clear);
       messenger.showSnackBar(const SnackBar(content: Text('🎁 Regalos enviados')));
     } on ApiException catch (e) {

@@ -20,6 +20,7 @@ class BenefitsScreen extends ConsumerWidget {
       final r = await ref.read(medalsRepositoryProvider).redeem(b.id);
       ref.invalidate(benefitsProvider);
       ref.invalidate(meProvider);
+      ref.invalidate(medalWalletProvider);
       if (context.mounted) {
         showDialog(
           context: context,
