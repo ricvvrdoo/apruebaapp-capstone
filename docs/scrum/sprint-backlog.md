@@ -26,7 +26,7 @@ tareas acordado el 27-11 (T-xx).
 | T-01 | — | 3.1 Diario de reflexión Fase 3 de Ricardo | Ricardo | Terminado 01-12 | `Documentos Duoc/FASE 3/Evidencias Individuales/Ricardo Rodríguez/` |
 | T-02 | — | 3.1 Diario de reflexión Fase 3 de Elías | Elías | Pendiente | Plantilla con el nombre pedido entregada a Elías |
 | T-04 | — | 3.2 Autoevaluación Fase 3 (cada uno) | Ambos | En curso | La de Ricardo está en el repo; la de Elías, en revisión |
-| T-08 | — | Evidencias de Fase 3 en el repositorio | Ambos | En curso | Presentación, planilla y documentos de Ricardo; faltan los de Elías y las evidencias del proyecto |
+| T-08 | — | Evidencias de Fase 3 en el repositorio | Ambos | En curso | Presentación, planilla y documentos de Ricardo; faltan los de Elías |
 
 ## Sprint 3 — en curso
 
