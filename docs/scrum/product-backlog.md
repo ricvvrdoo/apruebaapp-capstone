@@ -136,7 +136,7 @@ reporté como errónea.
 **PB-15 · Consistencia de datos.** Como estudiante, quiero que mi cuota y mis medallas
 no se pierdan si uso la app y la web a la vez.
 - Los contadores del usuario se actualizan con operaciones atómicas o transacciones. Cumplido (T-15).
-- Una pregunta repetida en la práctica puede responderse. Pendiente: el sitio web debe enviar `sessionId` (T-23).
+- Una pregunta repetida en la práctica puede responderse. Cumplido en el sitio web (T-23). Pendiente en la app: `question_screen.dart` llama a `submit()` sin `sessionId`.
 
 **PB-16 · Mis datos y privacidad.** Como estudiante, quiero obtener una copia de mis
 datos y eliminar mi cuenta.
