@@ -21,9 +21,15 @@ tareas acordado el 27-11 (T-xx).
 | T-11 | PB-19 | Diagrama entidad-relación en el modelo de datos | Ricardo | Terminado 27-11 | Mermaid `erDiagram` en `docs/modelo-datos.md` |
 | T-12 | PB-19 | Objetivos visibles en el documento de inicio | Ricardo | Terminado 27-11 | `docs/acta-de-inicio.md`, Guía 1.5 e Informe 1.4 de la Fase 1 |
 | T-13 | PB-07 | Límite de intentos | Ricardo | Terminado 27-11 | Rama `sec/limite-intentos`: login, recuperación y exportación con contador compartido en Firestore (`rateLimits`); smoke `[27]` y `[28]` |
+| T-17 | PB-12 | Integración continua en GitHub Actions | Ricardo | Terminado 02-12 | Rama `chore/ci-github-actions`: smoke y OpenAPI de la API, compilación del sitio web y pruebas de la app en cada Pull Request |
 | T-16 | PB-09 | Códigos de error alineados con el documento de la API | Ricardo | Terminado 02-12 | Rama `fix/codigos-error` (apilada sobre `sec/contadores-atomicos`): `VALIDATION_ERROR` e `INVALID_PLAN` según el documento, validación de `PATCH /me` y `EMAIL_LINKED_OTHER_PROVIDER`; smoke `[31]` |
 | T-15 | PB-15 | Contadores del alumno sin actualizaciones perdidas | Ricardo | Terminado 02-12 | Rama `sec/contadores-atomicos` (apilada sobre `sec/rotacion-tokens`): `lib/userStore.js`; smoke `[30]` |
 | T-14 | PB-08 | Rotación y revocación del token de renovación | Ricardo | Terminado 01-12 | Rama `sec/rotacion-tokens`: registro en `refreshTokens`, detección de reuso, logout que revoca; web y app envían el token al cerrar sesión; smoke `[19]` y `[29]` |
+| T-03 | PB-27 | Presentación final | Ambos | En curso | `Presentación Final del proyecto.pptx` en `Documentos Duoc/FASE 3/Evidencias Grupales/`; presentada al profesor el 27-11, ante la comisión el 03-12 |
+| T-01 | — | 3.1 Diario de reflexión Fase 3 de Ricardo | Ricardo | Terminado 01-12 | `Documentos Duoc/FASE 3/Evidencias Individuales/Ricardo Rodríguez/` |
+| T-02 | — | 3.1 Diario de reflexión Fase 3 de Elías | Elías | Pendiente | Plantilla con el nombre pedido entregada a Elías |
+| T-04 | — | 3.2 Autoevaluación Fase 3 (cada uno) | Ambos | Terminado 01-12 | Formativa (0 %); no se sube al repositorio |
+| T-08 | — | Evidencias de Fase 3 en el repositorio | Ambos | En curso | Presentación, planilla y 3.1 de Ricardo; falta la 3.1 de Elías |
 
 ## Sprint 3 — en curso
 
