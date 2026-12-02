@@ -15,6 +15,7 @@
     "import:preguntas": "node src/seed/import-questions.js",
     "smoke": "node src/seed/smoke.js",
     "test": "node --test \"test/**/*.test.js\"",
+    "rendimiento": "node src/seed/rendimiento.js",
     "openapi:generar": "node src/seed/seed.js && node src/docs/generar.js",
     "openapi:verificar": "node src/docs/verificar.js"
   },

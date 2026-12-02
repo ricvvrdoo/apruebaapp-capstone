@@ -248,6 +248,7 @@ organizan en una carpeta por integrante.
 - [Diagramas UML](docs/uml): casos de uso, clases, secuencia, componentes y despliegue
 - [Modelo de datos](docs/modelo-datos.md)
 - [Requisitos no funcionales](docs/requisitos-no-funcionales.md)
+- [Plan de pruebas](docs/plan-de-pruebas.md): alcance, tipos de prueba, casos y resultados
 - [Innovación](docs/innovacion.md)
 - [Despliegue en Vercel](docs/despliegue-vercel.md)
 - [Documentación de la API (OpenAPI)](docs/documentacion-api.md)

@@ -10,6 +10,7 @@ académico (semestre del 10 de agosto al 12 de diciembre de 2026).
 | [Product Backlog](product-backlog.md) | Historias de usuario y técnicas priorizadas, con criterios de aceptación y estado |
 | [Sprint Backlog](sprint-backlog.md) | Objetivo, elementos y resultado de cada sprint |
 | [Definition of Done](definition-of-done.md) | Condiciones para considerar terminado un elemento del backlog |
+| [Plan de pruebas](../plan-de-pruebas.md) | Qué se prueba, con qué herramienta, casos principales, criterios de aceptación y resultados |
 | [Retrospectivas](retrospectivas.md) | Registro de retrospectivas y plantilla para las siguientes |
 
 ## Equipo

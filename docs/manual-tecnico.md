@@ -148,9 +148,12 @@ que lo necesitan fallan.
 | Comando | Qué verifica |
 |---|---|
 | `npm test` | Pruebas unitarias del backend con el ejecutor nativo de Node (`node --test`, sin dependencias nuevas), en `backend/test/`: cuota diaria y zona horaria, medallas, JWT, sesiones con rotación del token de renovación, guardado del alumno sin pérdida de cambios (`userStore`) y los middleware de autenticación y plan de pago. Usan el driver en memoria con `MEMORY_PERSIST=false`, por lo que no leen ni escriben `.data/db.json` |
+| `npm run rendimiento` | Mide el tiempo de `GET /practice/next` (promedio, p95 y máximo) y falla si el p95 supera 300 ms (RNF-13). Contra un servidor que no es local exige credenciales y limita las solicitudes para cuidar la cuota de Firestore (ver el [plan de pruebas](plan-de-pruebas.md#3-prueba-de-rendimiento)) |
 | `npm run smoke` | Prueba de integración de la API: levanta el servidor y ejercita los endpoints, incluidas las correcciones de seguridad. Debe terminar con 0 fallos |
 | `npm run openapi:verificar` | Que todas las rutas de la API estén documentadas en el contrato |
 | `flutter test` | Pruebas de la app móvil |
+
+El [plan de pruebas](plan-de-pruebas.md) define el alcance, los casos, los criterios de aceptación y los resultados al cierre.
 
 La prueba de integración puede correr en memoria o sobre el emulador
 (`DATA_DRIVER=firestore` con `FIRESTORE_EMULATOR_HOST`).
