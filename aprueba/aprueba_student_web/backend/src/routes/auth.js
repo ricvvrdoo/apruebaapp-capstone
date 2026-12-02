@@ -4,7 +4,8 @@ import bcrypt from '../lib/password.js';
 import { ok, created, fail, noContent } from '../lib/envelope.js';
 import { wrap } from '../middleware/error.js';
 import { authRequired } from '../middleware/auth.js';
-import { signAccess, signRefresh, signPhone, verifyPhone, verify, accessTtl, phoneTtl } from '../lib/jwt.js';
+import { signPhone, verifyPhone, accessTtl, phoneTtl } from '../lib/jwt.js';
+import { issueSession, rotate, logoutToken, revokeAllForUser } from '../lib/sessions.js';
 import { COL, get, set, add, del, queryOne, genId } from '../data/repo.js';
 import { emptyWallet, award } from '../lib/medals.js';
 import { todayKey } from '../lib/quota.js';
@@ -148,9 +149,7 @@ r.post('/auth/register', wrap(async (req, res) => {
   };
   award(user.medals, 'bronze', 1); // bronce de bienvenida
   await set(COL.users, id, user);
-  return created(res, {
-    user: publicUser(user), accessToken: signAccess(user), refreshToken: signRefresh(user), expiresIn: accessTtl,
-  });
+  return created(res, { user: publicUser(user), ...(await issueSession(user)), expiresIn: accessTtl });
 }));
 
 // POST /auth/login
@@ -173,10 +172,7 @@ r.post('/auth/login', wrap(async (req, res) => {
   await clear(LIMITS.loginEmail, email);
   if (user.state === 'suspended') return fail(res, 403, 'ACCOUNT_SUSPENDED', 'La cuenta esta suspendida');
   const reward = await dailyLoginReward(user);
-  return ok(res, {
-    user: publicUser(user), accessToken: signAccess(user), refreshToken: signRefresh(user),
-    dailyLoginReward: reward,
-  });
+  return ok(res, { user: publicUser(user), ...(await issueSession(user)), dailyLoginReward: reward });
 }));
 
 // POST /auth/social  (demo: confia en el email del idToken simulado)
@@ -233,25 +229,32 @@ r.post('/auth/social', wrap(async (req, res) => {
     user: publicUser(user), isNewUser,
     // El cliente manda a /onboarding/phone mientras esto sea true.
     phoneVerificationRequired: !user.phoneVerified,
-    accessToken: signAccess(user), refreshToken: signRefresh(user),
+    ...(await issueSession(user)),
   });
 }));
 
 // POST /auth/refresh
+// Rota el token: el usado queda invalido y se entrega uno nuevo. Reusar un token
+// ya renovado revoca toda la sesion (ver lib/sessions.js).
 r.post('/auth/refresh', wrap(async (req, res) => {
   const { refreshToken } = req.body || {};
   if (!refreshToken) return fail(res, 400, 'VALIDATION_ERROR', 'refreshToken es obligatorio');
-  let payload;
-  try { payload = verify(refreshToken); } catch { return fail(res, 401, 'REFRESH_TOKEN_INVALID', 'El refresh token es invalido'); }
-  if (payload.typ !== 'refresh') return fail(res, 401, 'REFRESH_TOKEN_INVALID', 'Tipo de token invalido');
-  const user = await get(COL.users, payload.sub);
-  if (!user) return fail(res, 401, 'REFRESH_TOKEN_INVALID', 'Usuario no encontrado');
-  if (user.state === 'suspended') return fail(res, 403, 'ACCOUNT_SUSPENDED', 'La cuenta esta suspendida');
-  return ok(res, { accessToken: signAccess(user), refreshToken: signRefresh(user), expiresIn: accessTtl });
+  const out = await rotate(refreshToken);
+  if (!out.ok) return fail(res, out.status, out.code, out.message);
+  return ok(res, out.tokens);
 }));
 
 // POST /auth/logout
-r.post('/auth/logout', authRequired, wrap(async (_req, res) => noContent(res)));
+// Con refreshToken en el cuerpo, revoca esa sesion en el servidor. Sin el, solo
+// confirma (compatibilidad con clientes anteriores): el token sigue valido hasta vencer.
+r.post('/auth/logout', authRequired, wrap(async (req, res) => {
+  const { refreshToken } = req.body || {};
+  if (refreshToken !== undefined && typeof refreshToken !== 'string') {
+    return fail(res, 400, 'VALIDATION_ERROR', 'refreshToken debe ser texto', { field: 'refreshToken' });
+  }
+  await logoutToken(refreshToken, req.user.id);
+  return noContent(res);
+}));
 
 // POST /auth/password/forgot  (siempre 200)
 r.post('/auth/password/forgot', wrap(async (req, res) => {
@@ -281,6 +284,8 @@ r.post('/auth/password/reset', wrap(async (req, res) => {
   const user = await queryOne(COL.users, [['resetToken', '==', token]]);
   if (!user) return fail(res, 400, 'RESET_TOKEN_INVALID', 'El token de recuperacion es invalido o expiro');
   await set(COL.users, user.id, { ...user, passwordHash: bcrypt.hashSync(password, 8), resetToken: null });
+  // Una contrasena nueva cierra todas las sesiones abiertas (por si la anterior se filtro).
+  await revokeAllForUser(user.id);
   return ok(res, { reset: true });
 }));
 

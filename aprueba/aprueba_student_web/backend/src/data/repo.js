@@ -47,6 +47,8 @@ export const COL = {
   reposts: 'reposts',
   // Contadores del limite de intentos (lib/rateLimit.js). La clave es un hash.
   rateLimits: 'rateLimits',
+  // Tokens de renovacion emitidos (lib/sessions.js): uno por jti, agrupados por familia.
+  refreshTokens: 'refreshTokens',
 };
 
 export const genId = (prefix) => `${prefix}_${randomUUID().replace(/-/g, '').slice(0, 10)}`;

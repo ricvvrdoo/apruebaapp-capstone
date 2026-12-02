@@ -28,8 +28,24 @@ export function signAccess(user) {
     { sub: user.id, name: user.name, role: user.role || 'student', plan: user.plan || 'free', typ: 'access' },
     SECRET, { algorithm: ALG, expiresIn: ACCESS_TTL });
 }
-export function signRefresh(user) {
-  return jwt.sign({ sub: user.id, typ: 'refresh' }, SECRET, { algorithm: ALG, expiresIn: REFRESH_TTL });
+// El token de renovacion lleva un id unico (jti) y la familia (fam) a la que
+// pertenece: cada inicio de sesion abre una familia y cada renovacion emite un
+// token nuevo de la misma familia (ver lib/sessions.js).
+export function signRefresh(user, { jti, fam }) {
+  return jwt.sign({ sub: user.id, typ: 'refresh', jti, fam }, SECRET, { algorithm: ALG, expiresIn: REFRESH_TTL });
+}
+// Verifica un token de renovacion. Devuelve { payload, expired } o null si la
+// firma no es valida o no es de tipo refresh. Con expired=true el payload viene
+// igual (sirve para cerrar sesion con un token vencido).
+export function verifyRefresh(token) {
+  try {
+    const payload = jwt.verify(token, SECRET, { algorithms: [ALG] });
+    return payload.typ === 'refresh' ? { payload, expired: false } : null;
+  } catch (e) {
+    if (e.name !== 'TokenExpiredError') return null;
+    const payload = jwt.verify(token, SECRET, { algorithms: [ALG], ignoreExpiration: true });
+    return payload.typ === 'refresh' ? { payload, expired: true } : null;
+  }
 }
 export function signPhone({ phone, country, language, firebaseUid, provider }) {
   return jwt.sign(
@@ -47,4 +63,5 @@ export function verifyPhone(token) {
 }
 export function verify(token) { return jwt.verify(token, SECRET, { algorithms: [ALG] }); }
 export const accessTtl = ACCESS_TTL;
+export const refreshTtl = REFRESH_TTL;
 export const phoneTtl = PHONE_TTL;

@@ -86,7 +86,7 @@ async function dropPostReaction(col, userId) {
 export async function eraseUser(u) {
   // Datos privados: se borran.
   for (const name of ['answers', 'skillMastery', 'notifications', 'devices', 'medalLedger', 'practiceSessions',
-    'corrections', 'subscriptions', 'benefitRedemptions', 'tutorRequests']) {
+    'corrections', 'subscriptions', 'benefitRedemptions', 'tutorRequests', 'refreshTokens']) {
     for (const row of await byUser(name, u.id)) await del(COL[name], row.id);
   }
   await dropPostReaction('likes', u.id);
