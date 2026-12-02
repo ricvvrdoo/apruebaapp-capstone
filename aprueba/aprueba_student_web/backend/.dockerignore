@@ -1,0 +1,14 @@
+node_modules
+.data
+.env
+.env.*
+!.env.example
+*serviceAccount*.json
+*firebase-adminsdk*.json
+*.log
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+api
+Dockerfile
+.dockerignore

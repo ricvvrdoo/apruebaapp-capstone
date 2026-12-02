@@ -1,0 +1,64 @@
+# Aprueba completo en contenedores: emulador de Firestore + API + sitio web.
+#
+#   docker compose up --build
+#
+# Sitio web: http://localhost:5174   ·   API: http://localhost:4100/health
+#
+# Es un entorno de DEMOSTRACION: la base es el emulador de Firestore (en memoria, se
+# vacia al bajar los contenedores) con usuarios y un banco de preguntas de ejemplo.
+# No usa credenciales de Firebase ni datos reales. Variables opcionales: .env.example.
+name: aprueba
+
+services:
+  firestore:
+    build:
+      context: ./aprueba/aprueba_student_web/backend
+      dockerfile: ../../../docker/firestore-emulator.Dockerfile
+    healthcheck:
+      # La raiz del emulador responde "Ok" cuando esta listo.
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+      start_period: 10s
+
+  api:
+    build: ./aprueba/aprueba_student_web/backend
+    depends_on:
+      firestore:
+        condition: service_healthy
+    environment:
+      PORT: "4100"
+      DATA_DRIVER: firestore
+      FIRESTORE_EMULATOR_HOST: firestore:8080
+      GCLOUD_PROJECT: demo-aprueba
+      DEMO_MODE: "true"
+      PHONE_VERIFICATION_REQUIRED: "false"
+      # Secreto SOLO para esta demo (no protege nada real). Para usar otro, definir
+      # JWT_SECRET en el .env de la raiz.
+      JWT_SECRET: ${JWT_SECRET:-aprueba-demo-docker-no-usar-en-produccion-0123456789}
+      # La API solo acepta el origen del sitio web.
+      CORS_ORIGINS: http://localhost:${WEB_PORT:-5174}
+    ports:
+      - "${API_PORT:-4100}:4100"
+    # Siembra usuarios y preguntas de ejemplo antes de abrir el puerto. El emulador
+    # parte vacio en cada arranque, asi que el seed es siempre seguro de repetir.
+    command: ["sh", "-c", "npm run seed:ejemplo && exec node src/index.js"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4100/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+      start_period: 15s
+
+  web:
+    build:
+      context: ./aprueba/aprueba_student_web/frontend
+      args:
+        # Se incrusta al compilar: es la URL de la API tal como la ve el NAVEGADOR.
+        VITE_API_URL: http://localhost:${API_PORT:-4100}
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-5174}:80"

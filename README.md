@@ -96,6 +96,22 @@ empresa.
 Requisitos: Node.js 22, Git y, para la app, Flutter 3.33 o superior. No hace
 falta una cuenta de Firebase: por defecto la API usa un almacén en memoria.
 
+### Opción rápida: Docker Compose
+
+Con Docker y Compose instalados, un solo comando levanta el emulador de Firestore, la
+API y el sitio web, con datos de ejemplo:
+
+```bash
+docker compose up --build
+```
+
+Sitio web en http://localhost:5174 y API en http://localhost:4100/health. Es un
+entorno de demostración: los datos viven en memoria y se vacían al bajar los
+contenedores. Detalle y variables opcionales en el
+[manual técnico](docs/manual-tecnico.md#con-docker-compose).
+
+Para desarrollar sin Docker, los pasos siguientes.
+
 ### 1. API
 
 ```bash
