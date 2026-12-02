@@ -122,6 +122,20 @@ que lo necesitan fallan.
 La prueba de integración puede correr en memoria o sobre el emulador
 (`DATA_DRIVER=firestore` con `FIRESTORE_EMULATOR_HOST`).
 
+**Integración continua.** `.github/workflows/ci.yml` corre en cada Pull Request y en
+cada cambio a `main`, sin secretos:
+
+| Trabajo | Pasos |
+|---|---|
+| API | `npm ci`, `npm run seed:ejemplo`, `npm run smoke` (driver en memoria) y `npm run openapi:verificar` |
+| Sitio web | `npm ci` y `npm run build` |
+| App | `flutter pub get`, `dart run build_runner build`, `flutter analyze` y `flutter test` |
+
+Las pruebas de navegador del sitio web (`npm run test:e2e`) no corren en la CI: necesitan
+la API y el sitio levantados y un navegador instalado (ver el encabezado de
+`frontend/e2e/home.test.js`). La prueba sobre el emulador de Firestore se corre en local
+cuando el cambio toca datos.
+
 ## 7. Despliegue
 
 La API y el sitio web se publican en Vercel como dos proyectos independientes. El
