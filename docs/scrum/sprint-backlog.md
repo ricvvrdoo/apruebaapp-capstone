@@ -25,8 +25,8 @@ tareas acordado el 27-11 (T-xx).
 | T-03 | PB-27 | Presentación final | Ambos | En curso | `Presentación Final del proyecto (Español).pptx` en `Documentos Duoc/FASE 3/Evidencias Grupales/`; presentada al profesor el 27-11, ante la comisión el 03-12 |
 | T-01 | — | 3.1 Diario de reflexión Fase 3 de Ricardo | Ricardo | Terminado 01-12 | `Documentos Duoc/FASE 3/Evidencias Individuales/Ricardo Rodríguez/` |
 | T-02 | — | 3.1 Diario de reflexión Fase 3 de Elías | Elías | Pendiente | Plantilla con el nombre pedido entregada a Elías |
-| T-04 | — | 3.2 Autoevaluación Fase 3 (cada uno) | Ambos | En curso | La de Ricardo está en el repo; la de Elías, en revisión |
-| T-08 | — | Evidencias de Fase 3 en el repositorio | Ambos | En curso | Presentación, planilla y documentos de Ricardo; faltan los de Elías |
+| T-04 | — | 3.2 Autoevaluación Fase 3 (cada uno) | Ambos | Terminado 01-12 | Formativa (0 %); no se sube al repositorio |
+| T-08 | — | Evidencias de Fase 3 en el repositorio | Ambos | En curso | Presentación, planilla y 3.1 de Ricardo; falta la 3.1 de Elías |
 
 ## Sprint 3 — en curso
 
