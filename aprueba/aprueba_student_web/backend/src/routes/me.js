@@ -16,10 +16,12 @@ import { demoMode } from '../lib/demo.js';
 import { findCountry, findGrade } from '../data/catalog.js';
 import { langOf, testLabel } from '../lib/lang.js';
 import { exportUserData, eraseUser } from '../lib/account.js';
+import { saveUser, track, UserConflict } from '../lib/userStore.js';
 
 const r = Router();
 r.use(authRequired);
-const save = (u) => set(COL.users, u.id, u);
+// Guarda solo lo que la peticion cambio, sin pisar cambios simultaneos (lib/userStore.js).
+const save = (u) => saveUser(u);
 
 // GET /me
 r.get('/me', wrap(async (req, res) => {
@@ -174,7 +176,9 @@ r.post('/me/quota/unlock', wrap(async (req, res) => {
   else { if (!region) return fail(res, 400, 'VALIDATION_ERROR', 'region requerida'); u.region = region; u.bonuses.address = true; }
   if (age != null) u.age = age;
   award(u.medals, 'bronze', 1);
-  await save(u);
+  const key = type === 'school' ? 'school' : 'address';
+  // Dos solicitudes a la vez no cobran el bono dos veces.
+  await saveUser(u, { onlyIf: (fresh) => (fresh.bonuses?.[key] ? new UserConflict(409, 'BONUS_ALREADY_CLAIMED', 'Esta bonificacion ya fue reclamada') : true) });
   await add(COL.medalLedger, { userId: u.id, tier: 'bronze', amount: 1, reason: 'quota_unlock', createdAt: new Date().toISOString() }, 'mdl');
   return ok(res, { used: u.quota.used, max: quotaMax(u), bonuses: u.bonuses });
 }));
@@ -298,15 +302,17 @@ r.post('/me/gifts', wrap(async (req, res) => {
     // Si la cuenta ya no existe (membresia huerfana), las medallas se descontaban y se perdian.
     if (!(await get(COL.users, rcp.userId))) return fail(res, 404, 'NOT_FOUND', 'El destinatario no existe');
   }
-  for (const rcp of recipients) {
-    u.medals.bronze -= rcp.amount;
-    const target = await get(COL.users, rcp.userId);
-    target.medals = target.medals || {};
-    target.medals.bronze = (target.medals.bronze || 0) + rcp.amount;
-    await set(COL.users, target.id, target);
-  }
+  // Primero se descuenta al emisor (falla si dos regalos a la vez dejan el saldo
+  // negativo o superan el limite diario) y despues se acredita a cada destinatario.
+  u.medals.bronze -= total;
   u.giftUsed += total;
   await save(u);
+  for (const rcp of recipients) {
+    const target = track(await get(COL.users, rcp.userId));
+    target.medals = target.medals || {};
+    target.medals.bronze = (target.medals.bronze || 0) + rcp.amount;
+    await saveUser(target);
+  }
   return ok(res, { gifted: total, daily: { used: u.giftUsed, max: 10 }, bronzeAvailable: u.medals.bronze });
 }));
 

@@ -5,6 +5,7 @@ import { wrap } from '../middleware/error.js';
 import { authRequired } from '../middleware/auth.js';
 import { createHash } from 'crypto';
 import { COL, get, set, add, create, query, list } from '../data/repo.js';
+import { saveUser } from '../lib/userStore.js';
 import { quotaMax, ensureQuotaDay, isUnlimited, BASE_QUOTA } from '../lib/quota.js';
 import { award } from '../lib/medals.js';
 import { recordPractice } from '../lib/streak.js';
@@ -13,7 +14,8 @@ import { langOf, testLabel, axisLabel } from '../lib/lang.js';
 const r = Router();
 r.use(authRequired);
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
-const save = (u) => set(COL.users, u.id, u);
+// Guarda solo lo que la peticion cambio, sin pisar cambios simultaneos (lib/userStore.js).
+const save = (u) => saveUser(u);
 const publicQuestion = (q, lang = 'es') => ({
   id: q.id, testId: q.testId, axis: axisLabel(q.axis, lang), difficulty: q.difficulty,
   statement: q.statement, options: q.options,

@@ -6,7 +6,8 @@ import { wrap } from '../middleware/error.js';
 import { authRequired } from '../middleware/auth.js';
 import { signPhone, verifyPhone, accessTtl, phoneTtl } from '../lib/jwt.js';
 import { issueSession, rotate, logoutToken, revokeAllForUser } from '../lib/sessions.js';
-import { COL, get, set, add, del, queryOne, genId } from '../data/repo.js';
+import { saveUser, track } from '../lib/userStore.js';
+import { COL, get, set, patch, add, del, queryOne, genId } from '../data/repo.js';
 import { emptyWallet, award } from '../lib/medals.js';
 import { todayKey } from '../lib/quota.js';
 import { streakView } from '../lib/streak.js';
@@ -42,10 +43,12 @@ function consumePhoneToken(phoneToken) {
 async function dailyLoginReward(user) {
   const today = todayKey(user);
   if (user.lastLoginRewardDay === today) return null;
+  if (!Object.getOwnPropertySymbols(user).length) track(user);
   user.medals = user.medals || emptyWallet();
   award(user.medals, 'bronze', 1);
   user.lastLoginRewardDay = today;
-  await set(COL.users, user.id, user);
+  // Dos inicios de sesion a la vez no entregan el premio dos veces.
+  if (!(await saveUser(user, { onlyIf: (fresh) => (fresh.lastLoginRewardDay === today ? 'skip' : true) }))) return null;
   await add(COL.medalLedger, { userId: user.id, tier: 'bronze', amount: 1, reason: 'daily_login', createdAt: new Date().toISOString() }, 'mdl');
   return { tier: 'bronze', amount: 1 };
 }
@@ -222,7 +225,7 @@ r.post('/auth/social', wrap(async (req, res) => {
     user.phoneVerified = true;
     user.firebaseUid = verifiedPhone.firebaseUid || user.firebaseUid || null;
     user.country = user.country || verifiedPhone.country || 'CL';
-    await set(COL.users, user.id, user);
+    await patch(COL.users, user.id, { phone: user.phone, phoneVerified: true, firebaseUid: user.firebaseUid, country: user.country });
   }
   await dailyLoginReward(user);
   return ok(res, {
@@ -270,7 +273,7 @@ r.post('/auth/password/forgot', wrap(async (req, res) => {
   const user = await queryOne(COL.users, [['emailLower', '==', String(email).toLowerCase()]]);
   if (user) {
     const token = genId('rst');
-    await set(COL.users, user.id, { ...user, resetToken: token });
+    await patch(COL.users, user.id, { resetToken: token });
     console.log(`[demo] enlace de recuperacion para ${email}: token=${token}`);
   }
   return ok(res, { sent: true });
@@ -283,7 +286,7 @@ r.post('/auth/password/reset', wrap(async (req, res) => {
   if (String(password).length < 8) return fail(res, 400, 'WEAK_PASSWORD', 'La contrasena debe tener al menos 8 caracteres');
   const user = await queryOne(COL.users, [['resetToken', '==', token]]);
   if (!user) return fail(res, 400, 'RESET_TOKEN_INVALID', 'El token de recuperacion es invalido o expiro');
-  await set(COL.users, user.id, { ...user, passwordHash: bcrypt.hashSync(password, 8), resetToken: null });
+  await patch(COL.users, user.id, { passwordHash: bcrypt.hashSync(password, 8), resetToken: null });
   // Una contrasena nueva cierra todas las sesiones abiertas (por si la anterior se filtro).
   await revokeAllForUser(user.id);
   return ok(res, { reset: true });

@@ -1047,6 +1047,64 @@ results.push('\n[29] Rotacion y revocacion del token de renovacion');
   check('refreshTokens: no guarda los tokens', !JSON.stringify(docs).includes('eyJ'));
 }
 
+results.push('\n[30] Contadores del alumno: peticiones simultaneas no pierden actualizaciones');
+{
+  const { get: g30, patch: p30, COL: C30 } = await import('../data/repo.js');
+  const usuario = (id) => g30(C30.users, id);
+  const desc = (x) => `(${x.status} ${x.json?.error?.code || ''})`;
+
+  // Seis respuestas a la vez: la cuota sube 6 y se suma un bronce por cada acierto.
+  const antes = await usuario('usr_camila');
+  const preguntas = [];
+  for (let i = 0; i < 6; i++) preguntas.push((await call('GET', '/practice/next', { token: premium })).json.data);
+  const correctas = await Promise.all(preguntas.map(async (q) => 'ABCDE'[(await g30(C30.questions, q.id)).correctIndex]));
+  const resp = await Promise.all(preguntas.map((q, i) => call('POST', `/questions/${q.id}/answer`, { token: premium, body: { selected: i % 2 ? 'Z' : correctas[i], sessionId: `conc30-${i}` } })));
+  // 'Z' no es una alternativa valida: se cambia por una incorrecta para que todas cuenten.
+  const malas = await Promise.all(preguntas.map((q, i) => (resp[i].status === 400 ? call('POST', `/questions/${q.id}/answer`, { token: premium, body: { selected: correctas[i] === 'A' ? 'B' : 'A', sessionId: `conc30-${i}` } }) : resp[i])));
+  const ok201 = malas.filter((x) => x.status === 201).length;
+  const aciertos = malas.filter((x) => x.json?.data?.correct).length;
+  const despues = await usuario('usr_camila');
+  const usadosAntes = antes.quota?.day === despues.quota.day ? antes.quota.used : 0;
+  check('6 respuestas simultaneas: todas aceptadas', ok201 === 6, malas.map(desc).join(' '));
+  check('6 respuestas simultaneas: la cuota sube exactamente 6', despues.quota.used - usadosAntes === 6, `${usadosAntes} -> ${despues.quota.used}`);
+  check('6 respuestas simultaneas: un bronce por cada acierto', despues.medals.bronze - antes.medals.bronze === aciertos, `${antes.medals.bronze} -> ${despues.medals.bronze} (aciertos ${aciertos})`);
+
+  // Cambiar ajustes mientras se gana una medalla no borra la medalla.
+  const b0 = (await usuario('usr_camila')).medals.bronze;
+  const q1 = (await call('GET', '/practice/next', { token: premium })).json.data;
+  const c1 = 'ABCDE'[(await g30(C30.questions, q1.id)).correctIndex];
+  const [ra, rs] = await Promise.all([
+    call('POST', `/questions/${q1.id}/answer`, { token: premium, body: { selected: c1, sessionId: 'conc30-ajustes' } }),
+    call('PATCH', '/me/settings', { token: premium, body: { theme: 'dark' } }),
+  ]);
+  const tras = await usuario('usr_camila');
+  check('ajustes y respuesta a la vez: se guardan ambos', ra.status === 201 && rs.status === 200 && tras.theme === 'dark' && tras.medals.bronze === b0 + 1, `${desc(ra)} ${desc(rs)} tema=${tras.theme} bronce ${b0}->${tras.medals.bronze}`);
+
+  // Dos canjes a la vez con justo 5 bronces: uno pasa y el otro no deja saldo negativo.
+  await p30(C30.users, 'usr_camila', { medals: { ...tras.medals, bronze: 5 } });
+  const silver0 = tras.medals.silver || 0;
+  const canjes = await Promise.all([1, 2].map(() => call('POST', '/me/medals/exchange', { token: premium, body: { from: 'bronze', quantity: 5 } })));
+  const trasCanje = await usuario('usr_camila');
+  check('dos canjes simultaneos con 5 bronces: uno 200 y otro 422', canjes.map((x) => x.status).sort().join('/') === '200/422', canjes.map(desc).join(' '));
+  check('...el saldo queda en 0 bronces y +1 plata, nunca negativo', trasCanje.medals.bronze === 0 && trasCanje.medals.silver === silver0 + 1, JSON.stringify(trasCanje.medals));
+
+  // El bono de cuota no se cobra dos veces aunque lleguen dos solicitudes a la vez.
+  const demo0 = await usuario('usr_demo');
+  await p30(C30.users, 'usr_demo', { bonuses: { school: false, address: false } });
+  const bonos = await Promise.all([1, 2].map(() => call('POST', '/me/quota/unlock', { token: free, body: { type: 'school', school: 'Liceo 30' } })));
+  const demo1 = await usuario('usr_demo');
+  check('dos bonos de cuota simultaneos: uno 200 y otro 409', bonos.map((x) => x.status).sort().join('/') === '200/409', bonos.map(desc).join(' '));
+  check('...y entrega un solo bronce', demo1.medals.bronze === demo0.medals.bronze + 1, `${demo0.medals.bronze} -> ${demo1.medals.bronze}`);
+
+  // El premio diario de inicio de sesion se entrega una sola vez.
+  await p30(C30.users, 'usr_juan', { lastLoginRewardDay: null });
+  const j0 = (await usuario('usr_juan')).medals.bronze;
+  const logins = await Promise.all([1, 2].map(() => call('POST', '/auth/login', { body: { email: 'juan@correo.cl', password: 'demo1234' } })));
+  const j1 = (await usuario('usr_juan')).medals.bronze;
+  const premios = logins.filter((x) => x.json?.data?.dailyLoginReward).length;
+  check('dos inicios de sesion simultaneos: el premio diario se entrega una vez', j1 === j0 + 1 && premios === 1, `bronce ${j0}->${j1}, premios ${premios}`);
+}
+
 console.log(results.join('\n'));
 console.log(`\n${pass} ok / ${failCount} fallos`);
 process.exit(failCount ? 1 : 0);

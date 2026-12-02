@@ -7,6 +7,7 @@ import { authRequired } from '../middleware/auth.js';
 import { COL, list, get, add, set, query } from '../data/repo.js';
 import { langOf } from '../lib/lang.js';
 import { genId } from '../data/repo.js';
+import { saveUser } from '../lib/userStore.js';
 import {
   COUNTRIES, GRADE_GROUPS, SUBJECT_SETS, TEST_LABELS_EN,
   findCountry, findGrade, loc,
@@ -111,7 +112,7 @@ r.post('/benefits/:id/redeem', authRequired, wrap(async (req, res) => {
   if ((req.user.medals?.platinum || 0) < REQUIRED_PLATINUM) return fail(res, 422, 'INSUFFICIENT_MEDALS', 'Necesitas 5 medallas de Platino');
   if (benefit.stock != null && benefit.stock <= 0) return fail(res, 409, 'BENEFIT_OUT_OF_STOCK', 'El beneficio se agoto');
   req.user.medals.platinum -= REQUIRED_PLATINUM;
-  await set(COL.users, req.user.id, req.user);
+  await saveUser(req.user); // 422 si dos canjes a la vez dejan el saldo negativo
   if (benefit.stock != null) { benefit.stock -= 1; await set(COL.benefits, benefit.id, benefit); }
   const couponCode = `APRUEBA-${genId('').slice(1, 5).toUpperCase()}`;
   const red = await add(COL.benefitRedemptions, {

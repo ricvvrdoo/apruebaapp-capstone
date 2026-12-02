@@ -32,7 +32,7 @@ los implementaron; sus puntos se estimaron al crear este backlog.
 | PB-13 | Plan de pruebas | S | 2 | 4 | Elías | Pendiente |
 | **Flujos y consistencia** |||||||
 | PB-14 | Resolver las solicitudes de recorrección de preguntas | M | 5 | 4 | Ricardo | Pendiente |
-| PB-15 | Corregir los defectos de consistencia de datos | M | 5 | 4 | Ricardo | Pendiente |
+| PB-15 | Corregir los defectos de consistencia de datos | M | 5 | 4 | Ricardo | En curso |
 | PB-16 | Exportar los datos del alumno y eliminar su cuenta (Ley 21.719) | S | 5 | 3 | Elías | En revisión |
 | **Contrato y documentación** |||||||
 | PB-17 | Especificación OpenAPI 3.1 verificada y protegida | M | 5 | 1 | Ricardo | Terminado (PR #9, #10) |
@@ -135,8 +135,8 @@ reporté como errónea.
 
 **PB-15 · Consistencia de datos.** Como estudiante, quiero que mi cuota y mis medallas
 no se pierdan si uso la app y la web a la vez.
-- Los contadores del usuario se actualizan con operaciones atómicas o transacciones.
-- Una pregunta repetida en la práctica puede responderse.
+- Los contadores del usuario se actualizan con operaciones atómicas o transacciones. Cumplido (T-15).
+- Una pregunta repetida en la práctica puede responderse. Pendiente: el sitio web debe enviar `sessionId` (T-23).
 
 **PB-16 · Mis datos y privacidad.** Como estudiante, quiero obtener una copia de mis
 datos y eliminar mi cuenta.
