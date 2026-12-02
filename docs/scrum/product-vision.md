@@ -63,6 +63,27 @@ Los objetivos 3, 5 y 7 incluyen los ajustes acordados en la Fase 2.
 - **Pendiente de decisión de la empresa:** pagos reales (Stripe), inicio de sesión
   social real y notificaciones push. Mientras tanto funcionan en modo de demostración.
 
+### Decisiones de alcance al cierre
+
+La empresa no respondió las preguntas de alcance planteadas en la Fase 2. El 27-11-2026
+el equipo declaró este alcance para la presentación final:
+
+| Elemento | Decisión | Motivo |
+|---|---|---|
+| Pagos con Stripe | Modo demostración | Requiere la cuenta y la decisión de la empresa |
+| Login social real (Google, Apple) | Modo demostración | Requiere clientes OAuth y una cuenta de Apple Developer (US$99 al año) |
+| SMS con Firebase Auth | Token de prueba | Requiere configurar el proveedor de la empresa |
+| Notificaciones push | Fuera del alcance | Depende de Firebase Cloud Messaging y del emisor en el backend |
+| Refresh token en cookie `httpOnly` | Fuera del alcance | Requiere dominios propios de la empresa |
+| Consola de administración y generador de preguntas | Fuera del alcance | Acordado con la empresa desde la Fase 1 |
+| Portal del tutor y moderación de contenido | Fuera del alcance | Falta el criterio de la empresa |
+| Resolver recorrecciones (PB-14) | Fuera del alcance | El alumno ya las solicita y consulta; resolverlas le corresponde a un revisor desde la consola de administración |
+| App para iOS (PB-26) | Trabajo futuro | Queda configurada; compilarla y publicarla queda para una etapa siguiente |
+| Dos archivos del banco de preguntas de Verbal | Se omiten | Son datos de la empresa con errores de formato; la omisión está documentada |
+
+`DEMO_MODE` se mantiene activo hasta después de la presentación, porque la demostración
+lo usa. Apagarlo es el primer paso antes de tener usuarios reales.
+
 ## Criterios de éxito
 
 | Criterio | Medida |
