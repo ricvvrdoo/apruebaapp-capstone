@@ -19,6 +19,7 @@ export function setTokens(a, r) {
   else localStorage.removeItem(LS);
 }
 export function clearTokens() { setTokens(null, null); }
+export function currentRefreshToken() { return refreshToken; }
 export function hasSession() { return !!accessToken; }
 export function setAuthFailHandler(fn) { onAuthFail = fn; }
 
@@ -44,7 +45,18 @@ async function raw(method, path, body, retry = true) {
   return json;
 }
 
-async function tryRefresh() {
+// El servidor rota el refresh token en cada renovacion y trata como robo el
+// reuso de uno ya renovado. Por eso: una sola renovacion a la vez en esta
+// pestana, y antes de renovar se relee localStorage por si otra pestana ya lo roto.
+let refreshing = null;
+function tryRefresh() {
+  return (refreshing ??= doRefresh().finally(() => { refreshing = null; }));
+}
+async function doRefresh() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(LS) || 'null');
+    if (stored?.r && stored.r !== refreshToken) { setTokens(stored.a, stored.r); return true; }
+  } catch {}
   try {
     const res = await fetch(`${BASE}/auth/refresh`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refreshToken }),
