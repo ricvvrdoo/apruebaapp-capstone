@@ -8,7 +8,7 @@ preexistentes").
 
 | Hallazgo | Corrección |
 |---|---|
-| `POST /auth/social` acepta un idToken falsificable | Fuera de `DEMO_MODE` responde `503`. Dentro, el token demo ya no puede entrar a cuentas con contraseña (`409 ACCOUNT_USES_PASSWORD`). |
+| `POST /auth/social` acepta un idToken falsificable | Fuera de `DEMO_MODE` responde `503`. Dentro, el token demo ya no puede entrar a cuentas con contraseña (`409 EMAIL_LINKED_OTHER_PROVIDER`, el código del documento de la API). |
 | `JWT_SECRET` cae a `'dev-secret'` | Con `NODE_ENV=production`, el API no arranca si falta, es un valor de ejemplo o tiene menos de 32 caracteres. |
 | `GET /groups/:id/invitations` sin validar membresía | Solo los miembros ven los correos invitados (`403 NOT_GROUP_MEMBER`). |
 | `POST /me/subscription/change` sin validar plan ni pago | Valida plan y ciclo. Sin pagos integrados, solo funciona en `DEMO_MODE`. |

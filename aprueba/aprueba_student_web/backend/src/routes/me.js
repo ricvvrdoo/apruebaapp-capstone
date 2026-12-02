@@ -63,11 +63,17 @@ r.patch('/me/phone', wrap(async (req, res) => {
 // PATCH /me
 r.patch('/me', wrap(async (req, res) => {
   const { name, school, age, region } = req.body || {};
+  // Antes se guardaba cualquier valor (un numero como nombre, una edad de texto).
+  const texto = (v, max) => typeof v === 'string' && v.trim().length > 0 && v.trim().length <= max;
+  if (name != null && !texto(name, 80)) return fail(res, 400, 'VALIDATION_ERROR', 'name debe ser texto de 1 a 80 caracteres', { field: 'name' });
+  if (school != null && !texto(school, 120)) return fail(res, 400, 'VALIDATION_ERROR', 'school debe ser texto de 1 a 120 caracteres', { field: 'school' });
+  if (region != null && !texto(region, 80)) return fail(res, 400, 'VALIDATION_ERROR', 'region debe ser texto de 1 a 80 caracteres', { field: 'region' });
+  if (age != null && !(Number.isInteger(age) && age >= 10 && age <= 100)) return fail(res, 400, 'VALIDATION_ERROR', 'age debe ser un entero entre 10 y 100', { field: 'age' });
   const u = req.user;
-  if (name != null) u.name = name;
-  if (school != null) u.school = school;
+  if (name != null) u.name = name.trim();
+  if (school != null) u.school = school.trim();
   if (age != null) u.age = age;
-  if (region != null) u.region = region;
+  if (region != null) u.region = region.trim();
   await save(u);
   return ok(res, { id: u.id, name: u.name, school: u.school, age: u.age, region: u.region });
 }));
@@ -387,10 +393,10 @@ r.post('/me/subscription/change', wrap(async (req, res) => {
   if (!demoMode()) return fail(res, 503, 'PAYMENTS_DISABLED', 'Los cambios de plan aun no estan habilitados');
   const { plan, billingCycle } = req.body || {};
   if (plan !== undefined && (plan === 'free' || !(await get(COL.plans, String(plan))))) {
-    return fail(res, 400, 'INVALID_PLAN', 'El plan indicado no existe', { field: 'plan' });
+    return fail(res, 400, 'VALIDATION_ERROR', 'El plan indicado no existe', { field: 'plan' });
   }
   if (billingCycle !== undefined && !['monthly', 'yearly'].includes(billingCycle)) {
-    return fail(res, 400, 'INVALID_PLAN', 'El ciclo de facturacion indicado no existe', { field: 'billingCycle' });
+    return fail(res, 400, 'VALIDATION_ERROR', 'El ciclo de facturacion indicado no existe', { field: 'billingCycle' });
   }
   const s = (await query(COL.subscriptions, [['userId', '==', req.user.id], ['status', '==', 'active']]))[0];
   if (!s) return fail(res, 404, 'NO_ACTIVE_SUBSCRIPTION', 'No hay suscripcion activa para modificar');

@@ -81,26 +81,23 @@ PR.** Si no, `openapi:verificar` lo detecta.
 El generador incluye lo que declara `Aprueba_API_Backend.docx` aunque el
 código no lo implemente, pero **lo marca** en la especificación con la nota
 *"Definido en Aprueba_API_Backend.docx; la implementación actual no lo usa"*,
-para no prometer comportamientos que no ocurren. Al generar el contrato
-aparecieron 16 diferencias:
+para no prometer comportamientos que no ocurren. Al generar el contrato por primera
+vez aparecieron 16 diferencias. Al cierre del proyecto el generador informa 8: siete
+fuera del alcance acordado y un falso positivo:
 
 | Tipo | Endpoint | Lo que el documento define y el código no implementa |
 |---|---|---|
-| Límite de intentos | `POST /auth/login` | `429 TOO_MANY_ATTEMPTS` |
-| Límite de intentos | `POST /auth/password/forgot` | `429 RATE_LIMITED` |
-| Límite de intentos | `GET /me/data-export` | `429 EXPORT_RATE_LIMITED` |
-| Sesión | `POST /auth/refresh` | `401 REFRESH_TOKEN_EXPIRED` (el código usa `REFRESH_TOKEN_INVALID` para todo) |
-| Sesión | `POST /auth/logout` | Recibir `refreshToken` y revocarlo |
-| Login social | `POST /auth/social` | `409 EMAIL_LINKED_OTHER_PROVIDER` |
-| Moderación | `POST /posts` | `422 CONTENT_BLOCKED` |
-| Validación | `PATCH /me` | `400 VALIDATION_ERROR` |
-| Validación | `POST /checkout/sessions` | `400 VALIDATION_ERROR` (el código responde `INVALID_PLAN`) |
-| Validación | `POST /me/subscription/change` | `400 VALIDATION_ERROR` (el código responde `INVALID_PLAN`) |
-| Pagos | `POST /checkout/sessions` | `502 PAYMENT_PROVIDER_ERROR` |
+| Moderación | `POST /posts` | `422 CONTENT_BLOCKED` (falta el criterio de la empresa) |
+| Pagos | `POST /checkout/sessions` | `502 PAYMENT_PROVIDER_ERROR` (sin Stripe; los pagos funcionan en modo demostración) |
 | Pagos | `POST /webhooks/stripe` | Body `type` y `data`; `400 WEBHOOK_SIGNATURE_INVALID` y `WEBHOOK_MALFORMED` (el webhook está deshabilitado) |
-| Práctica | `GET /practice/next` | Query `sessionId` |
+| Catálogo | `GET /countries/:code/grades` | Query `lang`: **sí se usa**, a través de `langOf` (`lib/lang.js`). El generador solo busca `req.query.lang` dentro de la ruta, por eso lo marca |
+| Práctica | `GET /practice/next` | Query `sessionId` (la sesión se usa al responder, en `POST /questions/:id/answer`) |
 
-Varias coinciden con pendientes ya registrados en
-`docs/seguridad-pendiente.md` (límites de intentos, revocación del refresh
-token, pagos). Las demás conviene revisarlas con la empresa: o se implementan,
-o se ajusta el documento.
+**Resueltas durante el proyecto:**
+
+| Diferencia | Cómo se resolvió |
+|---|---|
+| `429` en `/auth/login`, `/auth/password/forgot` y `/me/data-export` | Límite de intentos con contador compartido (PB-07, T-13) |
+| `401 REFRESH_TOKEN_EXPIRED` y `/auth/logout` que revoca el `refreshToken` | Rotación y revocación del token de renovación (PB-08, T-14) |
+| `409 EMAIL_LINKED_OTHER_PROVIDER` en `/auth/social` | Se usa para cuentas con contraseña y para cuentas de otro proveedor (T-16) |
+| `400 VALIDATION_ERROR` en `PATCH /me`, `/checkout/sessions` y `/me/subscription/change` | Validación de campos y códigos alineados con el documento (T-16) |
