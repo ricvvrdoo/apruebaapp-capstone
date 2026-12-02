@@ -1,4 +1,18 @@
-# Seguridad del backend del alumno: estado y pendientes
+# Seguridad del backend del alumno: informe de cierre
+
+**Estado al 02-12-2026 (`main` en `2d84444`).**
+
+- Los seis hallazgos de seguridad del sistema recibido están cerrados.
+- Se agregaron:
+  - límite de intentos (PB-07);
+  - rotación y revocación del token de renovación (PB-08);
+  - contadores del alumno sin actualizaciones perdidas (T-15);
+  - códigos de error alineados con el documento de la API (T-16).
+- Todo está cubierto por `npm run smoke` (348 verificaciones), que corre en cada Pull
+  Request.
+- `DEMO_MODE` sigue activo hasta después de la presentación final, porque la demo lo usa.
+- Lo que queda en la sección "Pendientes" depende de cuentas o decisiones de la empresa
+  y está fuera del alcance acordado.
 
 Backend: `aprueba/aprueba_student_web/backend`. Los hallazgos de origen están
 listados por la empresa en `backend/ENDPOINTS_GAP.md` ("Hallazgos de seguridad
@@ -76,11 +90,10 @@ Mientras no haya usuarios reales, los atajos de prueba quedan detrás de
 
 **Debe apagarse antes de que entren usuarios reales.**
 
-## Pendientes
+## Pendientes (fuera del alcance acordado)
 
-Postergados a propósito: cuestan más, dependen de cuentas o decisiones que
-todavía no existen, o tocan el frontend. Resolver **antes de tener usuarios
-reales**.
+Dependen de cuentas, dominios o decisiones de la empresa, que no respondió las
+preguntas de alcance. Se resuelven **antes de tener usuarios reales**.
 
 | Pendiente | Qué implica | Por qué se posterga | Depende de |
 |---|---|---|---|
@@ -97,5 +110,5 @@ corregir las respuestas duplicadas (`fix/doble-envio-respuesta`).
 
 | Hallazgo | Qué pasa | Impacto | Corrección posible |
 |---|---|---|---|
-| Repeticiones que no se pueden responder | Si el alumno ya respondió todas las preguntas de la ventana aleatoria, `GET /practice/next` le ofrece una repetida. Como el frontend no envía `sessionId`, `POST /questions/:id/answer` responde `409 ALREADY_ANSWERED` para esa pregunta siempre. | Bajo mientras el banco sea grande (1.365 preguntas). Crece con el uso o con bancos chicos. | Que el cliente envíe un `sessionId` por sesión de práctica, o que `/practice/next` no ofrezca repeticiones que no se pueden responder. |
+| Repeticiones que no se pueden responder | Si el alumno ya respondió todas las preguntas de la ventana aleatoria, `GET /practice/next` le ofrece una repetida. Como el frontend no envía `sessionId`, `POST /questions/:id/answer` responde `409 ALREADY_ANSWERED` para esa pregunta siempre. | Bajo mientras el banco sea grande (1.365 preguntas). Crece con el uso o con bancos chicos. | Que el cliente envíe un `sessionId` por sesión de práctica, o que `/practice/next` no ofrezca repeticiones que no se pueden responder. **Corregido en el sitio web (T-23):** envía un `sessionId` nuevo en cada visita a la práctica (`e2e/practica.test.js`). **Corregido en la app:** cada práctica genera su `sessionId` y se envía al responder (`providers/practice_session.dart`). |
 | ~~Actualizaciones perdidas en el documento del usuario~~ | **Corregido en `sec/contadores-atomicos` (T-15).** El usuario se guarda con una transacción que relee el documento y aplica solo lo que cambió la petición: las medallas, la cuota y los regalos del día como diferencias, y el resto de los campos tocados tal cual (`lib/userStore.js`). Un gasto simultáneo que dejaría saldo negativo responde `422`; el bono de cuota y el premio diario no se entregan dos veces. | Sección `[30]` de la prueba: contra el emulador de Firestore, el código anterior perdía 4 de 6 incrementos de cuota y el cambio de tema; el nuevo, ninguno. | — |

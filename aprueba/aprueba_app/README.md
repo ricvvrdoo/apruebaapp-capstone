@@ -108,7 +108,8 @@ marca la sesión como cerrada y el router redirige al inicio.
 - Se añadió una tabla genérica de caché (`CacheEntries`) y `CachedQuestions`
   para repaso offline, además de `AnswerLogs` y `AppPrefs`. Es caché del cliente;
   no reemplaza el modelo del backend.
-- El backend de la spec aún no existe en vivo: la app está lista para apuntar a
-  `API_BASE_URL`. Sin backend, las pantallas mostrarán estados de error/caché.
+- La API está en producción (`https://aprueba-api.vercel.app/api/v1`), que es el valor
+  por defecto de `API_BASE_URL`. Sin conexión, las pantallas muestran estados de
+  error o la caché local.
 - Google/Apple/Stripe/Push están integrados de verdad pero requieren las claves
   y la configuración nativa de la sección 3–4 para funcionar.

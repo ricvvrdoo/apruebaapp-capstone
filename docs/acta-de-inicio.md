@@ -75,8 +75,9 @@ El avance de cada objetivo se sigue en el [Product Backlog](scrum/product-backlo
 ## Alcance
 
 **Incluye:** el backend (API REST en Node.js y Express), el sitio web del estudiante
-(React) y la aplicación móvil del estudiante (Flutter), en sus capas de backend y de
-frontend.
+(React) y la aplicación móvil del estudiante (Flutter), con una arquitectura
+Cliente-Servidor: los clientes consumen una sola API, que es la única que accede a la
+base de datos.
 
 **Excluye**, por acuerdo con la empresa mandante:
 
@@ -85,7 +86,7 @@ frontend.
 
 Las decisiones de alcance tomadas durante el semestre se registran en el
 [Product Backlog](scrum/product-backlog.md) y en
-[seguridad-pendiente.md](seguridad-pendiente.md).
+[informe-seguridad.md](informe-seguridad.md).
 
 ## Metodología
 
@@ -109,12 +110,12 @@ avance semanal a la empresa, y Sprint Review y Retrospective al cierre. Detalle 
 
 La Carta Gantt completa está en la Guía 1.5 (sección 8).
 
-## Integrantes y roles
+## Integrantes
 
-| Integrante | Rol Scrum | Responsabilidades principales |
-|---|---|---|
-| Ricardo Rodríguez | Scrum Master y desarrollador | Seguridad del backend, migración y modelo de datos en Firestore, despliegue de la API, documentación técnica y coordinación con la empresa |
-| Elías Millahuala | Product Owner y desarrollador | Integración de los clientes web y móvil, pruebas automatizadas, empaquetado en Docker y presentación final |
+| Integrante | Responsabilidades principales |
+|---|---|
+| Ricardo Rodríguez | Seguridad del backend, migración y modelo de datos en Firestore, despliegue de la API, documentación técnica y coordinación con la empresa |
+| Elías Millahuala | Integración de los clientes web y móvil, pruebas automatizadas, empaquetado en Docker y presentación final |
 
 ## Partes interesadas
 

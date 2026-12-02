@@ -55,7 +55,7 @@ sin pagar, y trata datos de menores de edad.
   en las credenciales, CORS restringido y política de seguridad de contenido.
 - La base de datos no es accesible desde los clientes.
 - Orientación a la **Ley 21.719** de protección de datos personales: exportación de
-  datos y eliminación de la cuenta por el propio alumno (en desarrollo).
+  datos y eliminación de la cuenta por el propio alumno.
 
 ## 5. Ingeniería verificable
 

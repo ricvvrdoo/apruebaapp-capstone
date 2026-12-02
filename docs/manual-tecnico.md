@@ -43,6 +43,7 @@ backend/
 | Flutter | 3.33 o superior | App móvil |
 | Android Studio y Android SDK | Android 6.0 (API 23) o superior | Compilar y emular la app |
 | Vercel CLI | Opcional | Despliegues manuales y variables de entorno |
+| Docker con Compose | Opcional | Levantar API, sitio web y emulador de Firestore con un comando (sección 4) |
 
 En Windows, clonar con `git config --global core.longpaths true`: algunas rutas de
 las evidencias superan el límite de 260 caracteres.
@@ -99,6 +100,37 @@ DATA_DRIVER=firestore FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 GCLOUD_PROJECT=demo
 Usuarios de prueba: `demo@aprueba.cl`, `camila@correo.cl` y `juan@correo.cl`, con
 contraseña `demo1234`.
 
+### Con Docker Compose
+
+Levanta el sistema completo sin instalar Node, Java ni Firebase CLI; solo hace falta
+Docker con Compose. Desde la raíz del repositorio:
+
+```bash
+docker compose up --build
+```
+
+| Servicio | Imagen | Qué hace | URL |
+|---|---|---|---|
+| `firestore` | `docker/firestore-emulator.Dockerfile` (Node 22, Java 21 y Firebase CLI) | Emulador de Cloud Firestore con las reglas e índices del proyecto | Solo dentro de la red de Compose (`firestore:8080`) |
+| `api` | `backend/Dockerfile` (`node:22-alpine`) | Espera al emulador, siembra los usuarios y el banco de ejemplo (`npm run seed:ejemplo`) y arranca la API | http://localhost:4100/health |
+| `web` | `frontend/Dockerfile` (compila con Node 22 y sirve con `nginx:alpine`) | Sitio web; nginx devuelve `index.html` para cualquier ruta, porque el sitio usa `BrowserRouter` | http://localhost:5174 |
+
+Cuando termina de arrancar, se abre http://localhost:5174 e inicia sesión con los
+usuarios de prueba de arriba. `GET /health` debe responder `driver: firestore`.
+
+- **Es un entorno de demostración.** El emulador guarda los datos en memoria: se
+  vacían al bajar los contenedores (`docker compose down`) y el seed vuelve a
+  crearlos en el siguiente arranque. No usa credenciales de Firebase ni datos reales.
+- **Configuración opcional.** Sin archivo `.env` se usan los valores por defecto,
+  incluido un `JWT_SECRET` de demostración que no protege nada real. Para cambiar el
+  secreto o los puertos, copiar `.env.example` a `.env` (no se versiona).
+- **La URL de la API se fija al compilar el sitio web.** `VITE_API_URL` se incrusta en
+  el JavaScript: si cambia `API_PORT`, hay que reconstruir con `docker compose up --build`.
+- **CORS.** La API acepta solo el origen del sitio web (`CORS_ORIGINS=http://localhost:5174`).
+- **Pruebas contra los contenedores.** Con el sistema levantado,
+  `docker compose exec api npm run smoke` ejecuta la prueba de integración.
+- **Reiniciar con datos limpios:** `docker compose down` y luego `docker compose up`.
+
 ## 5. Base de datos
 
 | Tarea | Comando | Nota |
@@ -115,9 +147,13 @@ que lo necesitan fallan.
 
 | Comando | Qué verifica |
 |---|---|
+| `npm test` | Pruebas unitarias del backend con el ejecutor nativo de Node (`node --test`, sin dependencias nuevas), en `backend/test/`: cuota diaria y zona horaria, medallas, JWT, sesiones con rotación del token de renovación, guardado del alumno sin pérdida de cambios (`userStore`) y los middleware de autenticación y plan de pago. Usan el driver en memoria con `MEMORY_PERSIST=false`, por lo que no leen ni escriben `.data/db.json` |
+| `npm run rendimiento` | Mide el tiempo de `GET /practice/next` (promedio, p95 y máximo) y falla si el p95 supera 300 ms (RNF-13). Contra un servidor que no es local exige credenciales y limita las solicitudes para cuidar la cuota de Firestore (ver el [plan de pruebas](plan-de-pruebas.md#3-prueba-de-rendimiento)) |
 | `npm run smoke` | Prueba de integración de la API: levanta el servidor y ejercita los endpoints, incluidas las correcciones de seguridad. Debe terminar con 0 fallos |
 | `npm run openapi:verificar` | Que todas las rutas de la API estén documentadas en el contrato |
 | `flutter test` | Pruebas de la app móvil |
+
+El [plan de pruebas](plan-de-pruebas.md) define el alcance, los casos, los criterios de aceptación y los resultados al cierre.
 
 La prueba de integración puede correr en memoria o sobre el emulador
 (`DATA_DRIVER=firestore` con `FIRESTORE_EMULATOR_HOST`).
@@ -127,7 +163,7 @@ cada cambio a `main`, sin secretos:
 
 | Trabajo | Pasos |
 |---|---|
-| API | `npm ci`, `npm run seed:ejemplo`, `npm run smoke` (driver en memoria) y `npm run openapi:verificar` |
+| API | `npm ci`, `npm test`, `npm run seed:ejemplo`, `npm run smoke` (driver en memoria) y `npm run openapi:verificar` |
 | Sitio web | `npm ci` y `npm run build` |
 | App | Flutter 3.47.6 (la versión del equipo): `flutter pub get`, `dart run build_runner build`, `flutter analyze` y `flutter test` |
 
@@ -144,8 +180,8 @@ detalle de configuración, variables y verificación está en
 
 - Integrar a `main` despliega a producción; cada Pull Request genera una vista previa.
 - Los secretos se cargan sin imprimirlos en la terminal (ver la guía).
-- El empaquetado en Docker está planificado (PB-21 del
-  [Product Backlog](scrum/product-backlog.md)).
+- El entorno completo (emulador de Firestore, API y sitio web) también se levanta en
+  contenedores con Docker Compose: ver la sección 4, "Con Docker Compose".
 
 ## 8. Operación
 
@@ -155,7 +191,7 @@ detalle de configuración, variables y verificación está en
 | Ver errores | Registros de la función en el panel de Vercel (proyecto `aprueba-api`) |
 | Revisar la documentación de la API | `/api/docs`, protegida con usuario y contraseña en producción |
 | Cambiar un secreto | Reemplazar la variable en Vercel y redesplegar; cambiar `JWT_SECRET` cierra todas las sesiones |
-| Antes de recibir usuarios reales | Apagar `DEMO_MODE` y revisar los pendientes de [seguridad-pendiente.md](seguridad-pendiente.md) |
+| Antes de recibir usuarios reales | Apagar `DEMO_MODE` y revisar los pendientes de [informe-seguridad.md](informe-seguridad.md) |
 
 ## 9. Cómo agregar o cambiar un endpoint
 
@@ -273,7 +309,7 @@ La app no guarda claves en el código: se pasan al compilar con `--dart-define`
 
 | Clave | Uso | Nota |
 |---|---|---|
-| `API_BASE_URL` | URL base de la API | **Obligatoria**: el valor por defecto (`api.staging.aprueba.cl`) aún no existe. Producción: `https://aprueba-api.vercel.app/api/v1`; emulador Android contra la API local: `http://10.0.2.2:4100/api/v1` |
+| `API_BASE_URL` | URL base de la API | Por defecto, la API de producción (`https://aprueba-api.vercel.app/api/v1`). Emulador Android contra la API local: `http://10.0.2.2:4100/api/v1` |
 | `PHONE_AUTH_DEV_TOKEN` | Enviar un token de teléfono de desarrollo en vez del SMS | Activo en modo debug; la API lo acepta solo con `PHONE_AUTH_ALLOW_DEV_TOKEN=true` o `DEMO_MODE=true` |
 | `STRIPE_PUBLISHABLE_KEY`, `STRIPE_MERCHANT_ID` | Pagos | Fuera del alcance del MVP |
 | `GOOGLE_SERVER_CLIENT_ID` | Inicio de sesión con Google | Pendiente de decisión de la empresa |
@@ -299,7 +335,7 @@ falta `database.g.dart` y la app no compila.
   publicar en una tienda falta definir la firma de release: hoy el build de release usa
   la firma de depuración.
 - **iOS:** la carpeta `ios/` aún no existe. Se genera con `flutter create` y se le aplica
-  `setup/ios`, pero no se puede compilar ni firmar sin un equipo Mac con Xcode (PB-26).
+  `setup/ios`; compilar y publicar la app para iPhone queda como trabajo futuro (PB-26).
 - La autenticación por teléfono, las notificaciones push y los pagos requieren los
   archivos de Firebase (`google-services.json`, `GoogleService-Info.plist`) y las claves
   de la empresa; mientras no existan, funcionan en modo de demostración o quedan

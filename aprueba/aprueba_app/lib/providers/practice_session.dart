@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/models/models.dart';
@@ -53,11 +55,21 @@ class PracticeSessionState {
 }
 
 class PracticeSession extends Notifier<PracticeSessionState> {
+  /// Identificador de la sesión de práctica, enviado al responder. Con él, una pregunta
+  /// que se repite en otra sesión se puede responder (sin él, la API responde 409
+  /// ALREADY_ANSWERED para esa pregunta siempre).
+  String? _sessionId;
+  static final _random = Random();
+  static String _newSessionId() =>
+      'app-${DateTime.now().microsecondsSinceEpoch}-${_random.nextInt(1 << 32)}';
+
   @override
   PracticeSessionState build() => const PracticeSessionState();
 
   /// Empieza una práctica en [testId] (o en la que decida el servidor si es null).
+  /// Cada práctica nueva usa un identificador de sesión nuevo.
   Future<void> start({String? testId}) {
+    _sessionId = _newSessionId();
     state = state.copyWith(testId: testId, clearTest: testId == null);
     return loadNext();
   }
@@ -86,13 +98,14 @@ class PracticeSession extends Notifier<PracticeSessionState> {
           questionId: q.id,
           selected: letter,
           elapsedMs: state.elapsedMs,
-          sessionId: sessionId,
+          sessionId: sessionId ?? (_sessionId ??= _newSessionId()),
         );
     state = state.copyWith(result: result, loading: false);
     // Refresca cuota/perfil tras responder.
     ref.invalidate(quotaProvider);
     ref.invalidate(progressSummaryProvider);
     ref.invalidate(meProvider); // la racha cambia al practicar
+    ref.invalidate(medalWalletProvider);
     return result;
   }
 }

@@ -23,7 +23,7 @@ const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toL
 const has = (text, needle) => norm(text).includes(needle);
 
 // Limite por usuario. En serverless cada instancia lleva su propia cuenta, asi
-// que frena rafagas pero no es un limite estricto (ver docs/seguridad-pendiente.md).
+// que frena rafagas pero no es un limite estricto (ver docs/informe-seguridad.md).
 const hits = new Map();
 function rateLimited(userId, now = Date.now()) {
   const recent = (hits.get(userId) || []).filter((t) => now - t < RATE_WINDOW_MS);

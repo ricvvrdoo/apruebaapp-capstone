@@ -31,6 +31,8 @@ jobs:
           cache: npm
           cache-dependency-path: aprueba/aprueba_student_web/backend/package-lock.json
       - run: npm ci
+      - name: Pruebas unitarias (cuota, medallas, JWT, sesiones, middleware)
+        run: npm test
       - name: Datos de ejemplo (sin Firebase)
         run: npm run seed:ejemplo
       - name: Prueba de integración (incluye las correcciones de seguridad)

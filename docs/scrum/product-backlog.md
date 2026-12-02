@@ -1,6 +1,6 @@
 # Product Backlog
 
-**Product Owner:** Elías Millahuala · **Versión:** 1 · **Actualizado:** 27-11-2026 (cierre)
+**Versión:** 1 · **Actualizado:** 02-12-2026 (cierre)
 
 Elementos ordenados por épica. La prioridad usa MoSCoW (**M**ust, **S**hould,
 **C**ould) y la estimación, puntos de historia en escala de Fibonacci. Los elementos
@@ -8,7 +8,8 @@ terminados en los sprints 0 a 2 se registraron a partir de los Pull Requests (PR
 los implementaron; sus puntos se estimaron al crear este backlog.
 
 **Estados:** Terminado · En curso · En revisión (implementado, pendiente de integrar a
-`main`) · Pendiente.
+`main`) · Pendiente · Fuera del alcance (decisión del equipo, documentada en la
+[visión del producto](product-vision.md#decisiones-de-alcance-al-cierre)) · Trabajo futuro.
 
 ## Resumen
 
@@ -22,35 +23,36 @@ los implementaron; sus puntos se estimaron al crear este backlog.
 | PB-04 | Impedir la suplantación de cuentas en el acceso social | M | 5 | 1 | Ricardo | Terminado (PR #4) |
 | PB-05 | Impedir activar planes de pago sin pagar | M | 3 | 1 | Ricardo | Terminado (PR #4) |
 | PB-06 | Secreto JWT obligatorio, invitaciones seguras, CORS y cabeceras | M | 5 | 1 | Ricardo | Terminado (PR #4, #10, #11) |
-| PB-07 | Límite de intentos en el inicio de sesión | M | 5 | 3 | Ricardo | Terminado (rama `sec/limite-intentos`) |
-| PB-08 | Rotación y revocación de los tokens de renovación | M | 5 | 3 | Ricardo | Terminado |
-| PB-09 | Endurecimiento de la API: algoritmo JWT fijo, cuentas suspendidas, tamaño máximo de solicitud y regalo de medallas | S | 3 | 3 | Elías | En revisión |
+| PB-07 | Límite de intentos en el inicio de sesión | M | 5 | 3 | Ricardo | Terminado (PR #20) |
+| PB-08 | Rotación y revocación de los tokens de renovación | M | 5 | 3 | Ricardo | Terminado (PR #22) |
+| PB-09 | Endurecimiento de la API: algoritmo JWT fijo, cuentas suspendidas, tamaño máximo de solicitud y regalo de medallas | S | 3 | 3 | Elías | Terminado (integrado a `main` el 23-10) |
 | **Calidad** |||||||
 | PB-10 | Evitar respuestas duplicadas por doble envío | M | 3 | 1 | Ricardo | Terminado (PR #6) |
-| PB-11 | Prueba automatizada de integración de la API | M | 5 | 1 | Ricardo | Terminado (135 verificaciones) |
-| PB-12 | Pruebas unitarias de las reglas de negocio críticas | M | 8 | 3 | Elías | En curso |
-| PB-13 | Plan de pruebas | S | 2 | 4 | Elías | Pendiente |
+| PB-11 | Prueba automatizada de integración de la API | M | 5 | 1 | Ricardo | Terminado (135 verificaciones al cierre del Sprint 1; 348 al 02-12) |
+| PB-12 | Pruebas unitarias de las reglas de negocio críticas | M | 8 | 3 | Elías | Terminado (rama `test/unitarias-backend`) |
+| PB-13 | Plan de pruebas | S | 2 | 4 | Elías | Terminado (rama `docs/plan-de-pruebas`) |
 | **Flujos y consistencia** |||||||
-| PB-14 | Resolver las solicitudes de recorrección de preguntas | M | 5 | 4 | Ricardo | Pendiente |
-| PB-15 | Corregir los defectos de consistencia de datos | M | 5 | 4 | Ricardo | En curso |
-| PB-16 | Exportar los datos del alumno y eliminar su cuenta (Ley 21.719) | S | 5 | 3 | Elías | En revisión |
+| PB-14 | Resolver las solicitudes de recorrección de preguntas | M | 5 | 4 | Ricardo | Fuera del alcance (el alumno ya solicita y consulta; resolverlas le corresponde a la consola de administración) |
+| PB-15 | Corregir los defectos de consistencia de datos | M | 5 | 4 | Ricardo | Terminado (PR #23 y `sessionId` en la web y la app) |
+| PB-16 | Exportar los datos del alumno y eliminar su cuenta (Ley 21.719) | S | 5 | 3 | Elías | Terminado (integrado a `main` el 23-10) |
 | **Contrato y documentación** |||||||
 | PB-17 | Especificación OpenAPI 3.1 verificada y protegida | M | 5 | 1 | Ricardo | Terminado (PR #9, #10) |
-| PB-18 | Artefactos Scrum | M | 3 | 3 | Ricardo | En revisión |
+| PB-18 | Artefactos Scrum | M | 3 | 3 | Ricardo | Terminado (PR #14) |
 | PB-19 | Documentación técnica: manual técnico, modelo de datos, requisitos no funcionales, diagramas UML e innovación | S | 5 | 3 | Ricardo | Terminado (PR #14; correcciones de la revisión de la sede en la rama `docs/correcciones-excel`) |
 | **Despliegue** |||||||
 | PB-20 | API y sitio web en Vercel como proyectos independientes | M | 5 | 1 | Ricardo | Terminado (PR #5, #7, #11, #12) |
-| PB-21 | Entorno completo con Docker Compose | M | 8 | 5 | Elías | Pendiente |
+| PB-21 | Entorno completo con Docker Compose | M | 8 | 5 | Elías | Terminado (rama `chore/docker-compose`) |
 | **Clientes** |||||||
 | PB-22 | Sitio web integrado con la API desplegada | M | 3 | 1 | Ricardo | Terminado (PR #12) |
-| PB-23 | Mejoras del sitio web: búsqueda, Inicio con datos reales y accesibilidad | S | 5 | 3 | Elías | En curso |
+| PB-23 | Mejoras del sitio web: búsqueda, Inicio con datos reales y accesibilidad | S | 5 | 3 | Elías | Terminado (integrado a `main` el 23-10) |
 | PB-24 | App Android compilable con su configuración nativa | M | 3 | 2 | Ricardo | Terminado (PR #13) |
-| PB-25 | App Flutter integrada con la API en los flujos principales | M | 8 | 3 y 4 | Elías | En curso |
-| PB-26 | Configuración nativa de iOS (sin compilación: el equipo no tiene Mac) | C | 2 | 5 | Ricardo | Pendiente |
+| PB-25 | App Flutter integrada con la API en los flujos principales | M | 8 | 3 y 4 | Elías | Terminado (integrado a `main` el 23-10; verificada contra producción) |
+| PB-26 | Configuración nativa de iOS | C | 2 | 5 | Ricardo | Trabajo futuro (compilar y publicar la app para iPhone) |
 | **Cierre** |||||||
 | PB-27 | Presentación final y demostración | M | 3 | Cierre | Elías | En curso |
 
-**Avance:** 15 de 27 elementos terminados (68 de 125 puntos).
+**Avance al 02-12:** 24 de 27 elementos terminados (115 de 125 puntos). PB-14 queda fuera
+del alcance, PB-26 como trabajo futuro y PB-27 (presentación del 03-12) en curso.
 
 ## Historias y criterios de aceptación
 
@@ -136,7 +138,7 @@ reporté como errónea.
 **PB-15 · Consistencia de datos.** Como estudiante, quiero que mi cuota y mis medallas
 no se pierdan si uso la app y la web a la vez.
 - Los contadores del usuario se actualizan con operaciones atómicas o transacciones. Cumplido (T-15).
-- Una pregunta repetida en la práctica puede responderse. Pendiente: el sitio web debe enviar `sessionId` (T-23).
+- Una pregunta repetida en la práctica puede responderse. Cumplido: el sitio web (T-23) y la app envían un `sessionId` por sesión de práctica.
 
 **PB-16 · Mis datos y privacidad.** Como estudiante, quiero obtener una copia de mis
 datos y eliminar mi cuenta.
