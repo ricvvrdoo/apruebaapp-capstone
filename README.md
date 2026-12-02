@@ -235,5 +235,5 @@ organizan en una carpeta por integrante.
 - [Innovación](docs/innovacion.md)
 - [Despliegue en Vercel](docs/despliegue-vercel.md)
 - [Documentación de la API (OpenAPI)](docs/documentacion-api.md)
-- [Seguridad: informe de cierre](docs/seguridad-pendiente.md)
+- [Seguridad: informe de cierre](docs/informe-seguridad.md)
 - [Artefactos Scrum](docs/scrum)

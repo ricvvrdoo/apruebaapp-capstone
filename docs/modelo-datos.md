@@ -276,5 +276,5 @@ las reglas.
 - Actualizar la cuota y los contadores del usuario con `FieldValue.increment` o
   transacciones, como indica la sección 7 del documento de la empresa: hoy se reescribe
   el documento completo y dos solicitudes simultáneas pueden pisarse (PB-15).
-- Ver el detalle en [seguridad-pendiente.md](seguridad-pendiente.md), sección "Otros
+- Ver el detalle en [informe-seguridad.md](informe-seguridad.md), sección "Otros
   hallazgos".

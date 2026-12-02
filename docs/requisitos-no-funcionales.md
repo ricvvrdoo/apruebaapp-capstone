@@ -15,7 +15,7 @@ cumplido; tiene un elemento del [Product Backlog](scrum/product-backlog.md) asoc
 | RNF-01 | Las sesiones usan tokens firmados de corta duración | Token de acceso JWT de 15 minutos y de renovación de 30 días, con tipo (`access` o `refresh`) verificado en cada uso | Verificado | `lib/jwt.js`, prueba automatizada |
 | RNF-02 | La API no arranca con un secreto de firma inseguro | En producción, falla al iniciar si `JWT_SECRET` falta, es un valor de ejemplo o tiene menos de 32 caracteres | Verificado | `lib/jwt.js`, sección [12] de la prueba |
 | RNF-03 | Las contraseñas no se guardan en texto plano | Hash scrypt con sal aleatoria por usuario y comparación en tiempo constante | Verificado | `lib/password.js` |
-| RNF-04 | Nadie puede suplantar una cuenta ni activar un plan sin pagar | Acceso social y cambio de plan solo en `DEMO_MODE`; webhook de pagos deshabilitado | Verificado | [seguridad-pendiente.md](seguridad-pendiente.md) |
+| RNF-04 | Nadie puede suplantar una cuenta ni activar un plan sin pagar | Acceso social y cambio de plan solo en `DEMO_MODE`; webhook de pagos deshabilitado | Verificado | [informe-seguridad.md](informe-seguridad.md) |
 | RNF-05 | Solo orígenes conocidos pueden llamar a la API desde un navegador | CORS con lista exacta (`CORS_ORIGINS`) y patrón anclado; ninguno por defecto en producción | Verificado | `src/index.js`, sección [15] de la prueba |
 | RNF-06 | Las respuestas incluyen cabeceras de seguridad | `helmet` en la API; CSP y cabeceras en el sitio web | Verificado | `src/index.js`, `vercel.json` del sitio web |
 | RNF-07 | Los clientes no acceden directamente a la base de datos | Reglas de Firestore que niegan toda lectura y escritura | Verificado | `firestore.rules` desplegado |

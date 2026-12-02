@@ -155,7 +155,7 @@ detalle de configuración, variables y verificación está en
 | Ver errores | Registros de la función en el panel de Vercel (proyecto `aprueba-api`) |
 | Revisar la documentación de la API | `/api/docs`, protegida con usuario y contraseña en producción |
 | Cambiar un secreto | Reemplazar la variable en Vercel y redesplegar; cambiar `JWT_SECRET` cierra todas las sesiones |
-| Antes de recibir usuarios reales | Apagar `DEMO_MODE` y revisar los pendientes de [seguridad-pendiente.md](seguridad-pendiente.md) |
+| Antes de recibir usuarios reales | Apagar `DEMO_MODE` y revisar los pendientes de [informe-seguridad.md](informe-seguridad.md) |
 
 ## 9. Cómo agregar o cambiar un endpoint
 

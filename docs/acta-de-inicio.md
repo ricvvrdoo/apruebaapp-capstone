@@ -85,7 +85,7 @@ frontend.
 
 Las decisiones de alcance tomadas durante el semestre se registran en el
 [Product Backlog](scrum/product-backlog.md) y en
-[seguridad-pendiente.md](seguridad-pendiente.md).
+[informe-seguridad.md](informe-seguridad.md).
 
 ## Metodología
 
