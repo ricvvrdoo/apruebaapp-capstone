@@ -62,9 +62,12 @@ jobs:
         working-directory: aprueba/aprueba_app
     steps:
       - uses: actions/checkout@v4
+      # Misma version que el equipo usa en local: una version mas nueva marca como
+      # obsoletas APIs que la app usa y rompe el analisis sin que cambie el codigo.
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: 3.47.6
           cache: true
       - run: flutter pub get
       - name: Código generado (Drift, modelos)

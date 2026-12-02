@@ -129,7 +129,7 @@ cada cambio a `main`, sin secretos:
 |---|---|
 | API | `npm ci`, `npm run seed:ejemplo`, `npm run smoke` (driver en memoria) y `npm run openapi:verificar` |
 | Sitio web | `npm ci` y `npm run build` |
-| App | `flutter pub get`, `dart run build_runner build`, `flutter analyze` y `flutter test` |
+| App | Flutter 3.47.6 (la versión del equipo): `flutter pub get`, `dart run build_runner build`, `flutter analyze` y `flutter test` |
 
 Las pruebas de navegador del sitio web (`npm run test:e2e`) no corren en la CI: necesitan
 la API y el sitio levantados y un navegador instalado (ver el encabezado de
