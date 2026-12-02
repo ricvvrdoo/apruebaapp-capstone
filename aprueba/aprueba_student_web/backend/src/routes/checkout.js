@@ -6,6 +6,7 @@ import { ok, created, fail } from '../lib/envelope.js';
 import { wrap } from '../middleware/error.js';
 import { authRequired } from '../middleware/auth.js';
 import { COL, get, set, add, query, genId } from '../data/repo.js';
+import { saveUser } from '../lib/userStore.js';
 import { demoMode } from '../lib/demo.js';
 
 const r = Router();
@@ -56,7 +57,7 @@ r.post('/checkout/sessions/:id/confirm', authRequired, wrap(async (req, res) => 
   sub.currentPeriodEnd = new Date(Date.now() + (sub.billingCycle === 'yearly' ? 365 : 30) * 864e5).toISOString().slice(0, 10);
   sub.paymentMethod = { brand: 'visa', last4: '4242' };
   await set(COL.subscriptions, sub.id, sub);
-  const u = req.user; u.plan = sub.plan; await set(COL.users, u.id, u);
+  const u = req.user; u.plan = sub.plan; await saveUser(u);
   await add(COL.invoices, { userId: u.id, amount: sub.amount, currency: 'USD', status: 'paid', paidAt: new Date().toISOString().slice(0, 10), pdfUrl: '#' }, 'in');
   return ok(res, { id: sub.id, plan: sub.plan, billingCycle: sub.billingCycle, status: 'active', currentPeriodEnd: sub.currentPeriodEnd });
 }));
