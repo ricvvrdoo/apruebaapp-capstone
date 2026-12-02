@@ -1105,6 +1105,33 @@ results.push('\n[30] Contadores del alumno: peticiones simultaneas no pierden ac
   check('dos inicios de sesion simultaneos: el premio diario se entrega una vez', j1 === j0 + 1 && premios === 1, `bronce ${j0}->${j1}, premios ${premios}`);
 }
 
+results.push('\n[31] Codigos de error del documento de la API');
+{
+  const cod = (code, field) => (_d, _m, j) => j?.error?.code === code && (field === undefined || j?.error?.field === field);
+  const errDe = async (label, method, path, opts, status, code, field) => {
+    const { status: st, json } = await call(method, path, opts);
+    check(`${method} ${path} -> ${status} ${code} ${label}`, st === status && json?.error?.code === code && (field === undefined || json?.error?.field === field), `(${st} ${json?.error?.code} ${json?.error?.field || ''})`);
+  };
+  await errDe('sin billingCycle', 'POST', '/checkout/sessions', { token: free, body: { plan: 'uni' } }, 400, 'VALIDATION_ERROR', 'billingCycle');
+  await errDe('plan que no existe', 'POST', '/checkout/sessions', { token: free, body: { plan: 'oro', billingCycle: 'monthly' } }, 400, 'INVALID_PLAN', 'plan');
+  await errDe('ciclo que no existe', 'POST', '/checkout/sessions', { token: free, body: { plan: 'uni', billingCycle: 'weekly' } }, 400, 'INVALID_PLAN', 'billingCycle');
+  await errDe('plan inexistente', 'POST', '/me/subscription/change', { token: premium, body: { plan: 'vip' } }, 400, 'VALIDATION_ERROR', 'plan');
+  await errDe('ciclo inexistente', 'POST', '/me/subscription/change', { token: premium, body: { billingCycle: 'weekly' } }, 400, 'VALIDATION_ERROR', 'billingCycle');
+  await errDe('edad de texto', 'PATCH', '/me', { token: free, body: { age: 'diecisiete' } }, 400, 'VALIDATION_ERROR', 'age');
+  await errDe('edad fuera de rango', 'PATCH', '/me', { token: free, body: { age: 4 } }, 400, 'VALIDATION_ERROR', 'age');
+  await errDe('nombre vacio', 'PATCH', '/me', { token: free, body: { name: '   ' } }, 400, 'VALIDATION_ERROR', 'name');
+  await errDe('nombre que no es texto', 'PATCH', '/me', { token: free, body: { name: 123 } }, 400, 'VALIDATION_ERROR', 'name');
+  await errDe('colegio demasiado largo', 'PATCH', '/me', { token: free, body: { school: 'x'.repeat(121) } }, 400, 'VALIDATION_ERROR', 'school');
+  await expect('datos validos se guardan sin espacios sobrantes', 'PATCH', '/me', { token: free, body: { region: '  Metropolitana ', age: 17 } }, 200, (d) => d.region === 'Metropolitana' && d.age === 17);
+  await errDe('cuenta con contrasena', 'POST', '/auth/social', { body: { provider: 'google', idToken: 'google:camila@correo.cl:Camila' } }, 409, 'EMAIL_LINKED_OTHER_PROVIDER');
+  const nueva = `social31.${Date.now()}@correo.cl`;
+  const alta = await call('POST', '/auth/social', { body: { provider: 'google', idToken: `google:${nueva}:Social` } });
+  check('POST /auth/social crea una cuenta con Google', alta.status === 200, `(${alta.status} ${alta.json?.error?.code || ''})`);
+  await errDe('misma cuenta con otro proveedor', 'POST', '/auth/social', { body: { provider: 'apple', idToken: `apple:${nueva}:Social` } }, 409, 'EMAIL_LINKED_OTHER_PROVIDER');
+  const otraVez = await call('POST', '/auth/social', { body: { provider: 'google', idToken: `google:${nueva}:Social` } });
+  check('POST /auth/social con el mismo proveedor vuelve a entrar', otraVez.status === 200, `(${otraVez.status})`);
+}
+
 console.log(results.join('\n'));
 console.log(`\n${pass} ok / ${failCount} fallos`);
 process.exit(failCount ? 1 : 0);
