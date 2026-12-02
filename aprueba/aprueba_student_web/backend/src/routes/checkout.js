@@ -19,8 +19,14 @@ function paymentsDisabled(res) {
 r.post('/checkout/sessions', authRequired, wrap(async (req, res) => {
   if (!demoMode()) return paymentsDisabled(res);
   const { plan, billingCycle, successUrl } = req.body || {};
+  // Como en Aprueba_API_Backend.docx: un campo que falta o no es texto es VALIDATION_ERROR;
+  // un plan o ciclo que no existe es INVALID_PLAN.
+  for (const [field, value] of [['plan', plan], ['billingCycle', billingCycle]]) {
+    if (typeof value !== 'string' || !value) return fail(res, 400, 'VALIDATION_ERROR', `${field} es obligatorio`, { field });
+  }
+  if (successUrl !== undefined && typeof successUrl !== 'string') return fail(res, 400, 'VALIDATION_ERROR', 'successUrl debe ser texto', { field: 'successUrl' });
   if (!['uni', 'all'].includes(plan) || !['monthly', 'yearly'].includes(billingCycle)) {
-    return fail(res, 400, 'INVALID_PLAN', 'El plan o ciclo indicado no existe');
+    return fail(res, 400, 'INVALID_PLAN', 'El plan o ciclo indicado no existe', { field: ['uni', 'all'].includes(plan) ? 'billingCycle' : 'plan' });
   }
   const planDoc = await get(COL.plans, plan);
   if (!planDoc) return fail(res, 400, 'INVALID_PLAN', 'El plan no existe');

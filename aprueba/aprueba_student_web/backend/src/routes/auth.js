@@ -200,8 +200,13 @@ r.post('/auth/social', wrap(async (req, res) => {
   let user = await queryOne(COL.users, [['emailLower', '==', email.toLowerCase()]]);
   // Incluso en demo, un token fabricado no puede entrar a una cuenta con
   // contrasena: eso permitia suplantar a cualquier usuario conociendo su correo.
+  // Tampoco entra a una cuenta creada con otro proveedor (Google vs. Apple). El codigo
+  // es el del documento de la empresa: EMAIL_LINKED_OTHER_PROVIDER.
   if (user && user.authProvider === 'password') {
-    return fail(res, 409, 'ACCOUNT_USES_PASSWORD', 'Esa cuenta usa correo y contrasena; inicia sesion con ellos');
+    return fail(res, 409, 'EMAIL_LINKED_OTHER_PROVIDER', 'Esa cuenta usa correo y contrasena; inicia sesion con ellos');
+  }
+  if (user && user.authProvider && user.authProvider !== provider) {
+    return fail(res, 409, 'EMAIL_LINKED_OTHER_PROVIDER', `Ese correo ya esta asociado al acceso con ${user.authProvider}`);
   }
   let isNewUser = false;
   if (!user) {
