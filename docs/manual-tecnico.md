@@ -180,8 +180,8 @@ detalle de configuración, variables y verificación está en
 
 - Integrar a `main` despliega a producción; cada Pull Request genera una vista previa.
 - Los secretos se cargan sin imprimirlos en la terminal (ver la guía).
-- El empaquetado en Docker está en curso (PB-21 del
-  [Product Backlog](scrum/product-backlog.md)).
+- El entorno completo (emulador de Firestore, API y sitio web) también se levanta en
+  contenedores con Docker Compose: ver la sección 4, "Con Docker Compose".
 
 ## 8. Operación
 

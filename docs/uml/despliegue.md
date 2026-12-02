@@ -1,8 +1,9 @@
 # Diagrama de despliegue
 
-Dónde se ejecuta cada componente. La publicación continua en Vercel está operativa; el
-entorno en contenedores Docker es el entregable final y está planificado para el
-Sprint 5 (PB-21 del [Product Backlog](../scrum/product-backlog.md)).
+Dónde se ejecuta cada componente. La publicación continua en Vercel es el entorno de
+producción; el entorno en contenedores Docker (PB-21 del
+[Product Backlog](../scrum/product-backlog.md)) levanta el sistema completo en un
+equipo propio, con el emulador de Firestore en lugar de la base real.
 
 ```mermaid
 flowchart LR
@@ -25,7 +26,7 @@ flowchart LR
         REPO["Repositorio<br/>ricvvrdoo/apruebaapp-capstone"]
     end
 
-    subgraph DK["«nodo» Equipo con Docker (planificado)"]
+    subgraph DK["«nodo» Equipo con Docker Compose"]
         C1["contenedor api"]
         C2["contenedor web"]
         C3["contenedor emulador de Firestore"]
@@ -47,4 +48,4 @@ flowchart LR
 | Producción | Vercel (`aprueba-api`, `aprueba-student-web`) | Firestore `aprueba-app-ad401` | Demostración a la empresa y a la institución |
 | Vista previa | Vercel, una URL por Pull Request (protegida) | La misma base de Firestore, con un `JWT_SECRET` propio | Verificar cada cambio antes de integrarlo |
 | Local | Equipo del desarrollador | Memoria o emulador de Firestore | Desarrollo y prueba automatizada |
-| Contenedores (planificado) | Docker Compose | Emulador de Firestore | Entregable final y demostración sin conexión |
+| Contenedores | Docker Compose | Emulador de Firestore | Entregable final y demostración sin conexión |

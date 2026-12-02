@@ -75,8 +75,9 @@ El avance de cada objetivo se sigue en el [Product Backlog](scrum/product-backlo
 ## Alcance
 
 **Incluye:** el backend (API REST en Node.js y Express), el sitio web del estudiante
-(React) y la aplicación móvil del estudiante (Flutter), en sus capas de backend y de
-frontend.
+(React) y la aplicación móvil del estudiante (Flutter), con una arquitectura
+Cliente-Servidor: los clientes consumen una sola API, que es la única que accede a la
+base de datos.
 
 **Excluye**, por acuerdo con la empresa mandante:
 

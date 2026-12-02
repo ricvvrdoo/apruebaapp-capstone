@@ -54,14 +54,14 @@ cumplido; tiene un elemento del [Product Backlog](scrum/product-backlog.md) asoc
 | RNF-20 | El contrato de la API está documentado y al día | OpenAPI 3.1 que documenta el 100 % de las rutas, verificado con `npm run openapi:verificar` | Verificado | [documentacion-api.md](documentacion-api.md) |
 | RNF-21 | Cada cambio se verifica antes de integrarse | Pull Request con vista previa y prueba automatizada sin fallos (ver [Definition of Done](scrum/definition-of-done.md)) | Verificado | Historial de Pull Requests |
 | RNF-22 | Las rutas no dependen del motor de base de datos | Acceso a datos solo a través de `data/repo.js`, con drivers intercambiables (memoria y Firestore) | Verificado | `data/repo.js` |
-| RNF-23 | Las reglas de negocio críticas tienen pruebas unitarias | Pruebas de autenticación, autorización, cuota diaria y medallas | Meta | PB-12 |
+| RNF-23 | Las reglas de negocio críticas tienen pruebas unitarias | Pruebas de autenticación, autorización, cuota diaria y medallas | Verificado | `npm test`: 98 pruebas en `backend/test/`, también en la CI (PB-12) |
 
 ## Portabilidad
 
 | ID | Requisito | Criterio de aceptación | Estado | Evidencia |
 |---|---|---|---|---|
 | RNF-24 | La misma API corre en la nube y en contenedores | Un solo servidor Express: adaptador delgado para Vercel y servidor estándar para Docker | Parcial | `api/index.js`; Docker en PB-21 |
-| RNF-25 | El sistema completo se levanta con un comando | `docker compose up` levanta la API, el sitio web y el emulador de base de datos | Meta | PB-21 |
+| RNF-25 | El sistema completo se levanta con un comando | `docker compose up` levanta la API, el sitio web y el emulador de base de datos | Verificado | `docker-compose.yml` (PB-21); verificado por Elías el 02-12 con `/health` y el smoke contra los contenedores |
 | RNF-26 | La app funciona en Android y queda preparada para iOS | Android 6.0 (API 23) o superior; iOS configurado, con su compilación como trabajo futuro | Parcial | PB-24, PB-26 |
 
 ## Usabilidad
@@ -77,4 +77,4 @@ cumplido; tiene un elemento del [Product Backlog](scrum/product-backlog.md) asoc
 | ID | Requisito | Criterio de aceptación | Estado | Evidencia |
 |---|---|---|---|---|
 | RNF-30 | El servicio publicado se puede monitorear | `GET /health` informa el estado y el driver de datos | Verificado | Producción |
-| RNF-31 | La demostración final no depende de la conexión de la sala | Entorno completo en Docker en un equipo propio | Meta | PB-21, PB-27 |
+| RNF-31 | La demostración final no depende de la conexión de la sala | Entorno completo en Docker en un equipo propio | Parcial: el entorno en Docker existe; la demo usa producción | PB-21, PB-27 |

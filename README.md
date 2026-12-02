@@ -124,7 +124,9 @@ npm start              # http://localhost:4100/api/v1
 ```
 
 - Documentación interactiva: http://localhost:4100/api/docs
+- Pruebas unitarias: `npm test` (98 pruebas de cuota, medallas, JWT, sesiones y middleware)
 - Prueba automatizada de la API: `npm run smoke` (348 verificaciones, incluidas las de seguridad y concurrencia)
+- Plan de pruebas y resultados: [docs/plan-de-pruebas.md](docs/plan-de-pruebas.md)
 - El banco oficial de preguntas PAES es material de la empresa y no está en el
   repositorio. Con acceso a él: `PAES_DIR=<carpeta> npm run seed`.
 - Para usar Firestore (real o emulador), ver las variables `DATA_DRIVER` y
@@ -203,9 +205,10 @@ Backlog, Sprint Backlog, Definition of Done y retrospectivas.
          └──────────────────────────┘
 ```
 
-- **Cliente-servidor en tres capas:** los clientes solo hablan con la API y nunca
-  leen la base de datos directamente; las reglas de Firestore niegan todo acceso
-  desde clientes.
+- **Arquitectura Cliente-Servidor:** los clientes (la app y el sitio web) solo hacen
+  solicitudes al servidor, la API REST, que concentra las reglas del negocio y la
+  seguridad, y es el único que accede a la base de datos; las reglas de Firestore niegan
+  todo acceso directo desde los clientes.
 - **API REST** con respuestas `{ data, error, meta }`, autenticación JWT (acceso de
   15 minutos y renovación de 30 días, rotada en cada uso y revocada al cerrar sesión),
   límite de intentos con contador compartido en Firestore y control de acceso por plan.
@@ -248,6 +251,7 @@ organizan en una carpeta por integrante.
 - [Diagramas UML](docs/uml): casos de uso, clases, secuencia, componentes y despliegue
 - [Modelo de datos](docs/modelo-datos.md)
 - [Requisitos no funcionales](docs/requisitos-no-funcionales.md)
+- [Plan de pruebas](docs/plan-de-pruebas.md)
 - [Plan de pruebas](docs/plan-de-pruebas.md): alcance, tipos de prueba, casos y resultados
 - [Innovación](docs/innovacion.md)
 - [Despliegue en Vercel](docs/despliegue-vercel.md)

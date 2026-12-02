@@ -108,7 +108,7 @@ verificación automática o una medición registrada.
 | Pruebas unitarias del backend (`npm test`) | **98 de 98** pasan | 02-12-2026, local (Windows, Node 22) |
 | Smoke (`npm run smoke`) | **348 ok / 0 fallos** | 02-12-2026, en memoria y contra el emulador de Firestore (contenedores de Docker Compose) |
 | Contrato OpenAPI (`npm run openapi:verificar`) | **89 de 89** rutas documentadas | 02-12-2026, local |
-| App móvil (`flutter test`) | **70 de 70** pruebas | Última ejecución en la CI (Flutter 3.47.6) |
+| App móvil (`flutter test`) | **73 de 73** pruebas | 02-12-2026, local y en la CI (Flutter 3.47.6) |
 | Rendimiento de `GET /practice/next` | Promedio **178,6 ms**, p50 162,0 ms, p95 **276,9 ms**, máximo 386,2 ms; 100 de 100 solicitudes correctas | 02-12-2026, API en Docker Compose con el emulador de Firestore, sobre Docker Desktop en Windows |
 | Rendimiento en producción (RNF-13) | 100 a 125 ms | Medición del 30-09-2026 contra la base de producción |
 

@@ -33,7 +33,7 @@ los implementaron; sus puntos se estimaron al crear este backlog.
 | PB-13 | Plan de pruebas | S | 2 | 4 | Elías | Terminado (rama `docs/plan-de-pruebas`) |
 | **Flujos y consistencia** |||||||
 | PB-14 | Resolver las solicitudes de recorrección de preguntas | M | 5 | 4 | Ricardo | Fuera del alcance (el alumno ya solicita y consulta; resolverlas le corresponde a la consola de administración) |
-| PB-15 | Corregir los defectos de consistencia de datos | M | 5 | 4 | Ricardo | En curso |
+| PB-15 | Corregir los defectos de consistencia de datos | M | 5 | 4 | Ricardo | Terminado (PR #23 y `sessionId` en la web y la app) |
 | PB-16 | Exportar los datos del alumno y eliminar su cuenta (Ley 21.719) | S | 5 | 3 | Elías | Terminado (integrado a `main` el 23-10) |
 | **Contrato y documentación** |||||||
 | PB-17 | Especificación OpenAPI 3.1 verificada y protegida | M | 5 | 1 | Ricardo | Terminado (PR #9, #10) |
@@ -51,9 +51,8 @@ los implementaron; sus puntos se estimaron al crear este backlog.
 | **Cierre** |||||||
 | PB-27 | Presentación final y demostración | M | 3 | Cierre | Elías | En curso |
 
-**Avance al 02-12:** 20 de 27 elementos terminados (92 de 125 puntos). PB-14 queda fuera
-del alcance y PB-26 como trabajo futuro. En curso: PB-12, PB-13 y PB-21 (Elías), PB-15
-(falta el `sessionId` del sitio web) y PB-27 (presentación del 03-12).
+**Avance al 02-12:** 24 de 27 elementos terminados (115 de 125 puntos). PB-14 queda fuera
+del alcance, PB-26 como trabajo futuro y PB-27 (presentación del 03-12) en curso.
 
 ## Historias y criterios de aceptación
 
@@ -139,7 +138,7 @@ reporté como errónea.
 **PB-15 · Consistencia de datos.** Como estudiante, quiero que mi cuota y mis medallas
 no se pierdan si uso la app y la web a la vez.
 - Los contadores del usuario se actualizan con operaciones atómicas o transacciones. Cumplido (T-15).
-- Una pregunta repetida en la práctica puede responderse. Cumplido en el sitio web (T-23). Pendiente en la app: `question_screen.dart` llama a `submit()` sin `sessionId`.
+- Una pregunta repetida en la práctica puede responderse. Cumplido: el sitio web (T-23) y la app envían un `sessionId` por sesión de práctica.
 
 **PB-16 · Mis datos y privacidad.** Como estudiante, quiero obtener una copia de mis
 datos y eliminar mi cuenta.
