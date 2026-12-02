@@ -7,6 +7,16 @@ import { Bar, Opt, Spinner, notify } from '../components/ui.jsx';
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 const fmt = (ms) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
+// Identificador de la sesion de practica. El servidor registra cada respuesta por
+// (alumno, pregunta, sesion): sin sessionId, una pregunta que el alumno ya respondio en
+// otra ocasion y que vuelve a salir (cuando ya vio las de su ventana) responde siempre
+// 409 ALREADY_ANSWERED. Con uno nuevo por visita a la practica, se puede responder otra vez.
+// crypto.randomUUID solo existe en contextos seguros (https o localhost): se tiene un respaldo.
+const newSessionId = () => (
+  globalThis.crypto?.randomUUID?.()
+  ?? `s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`
+);
+
 export default function Practice() {
   const { L, refreshUser } = useAuth();
   const nav = useNavigate();
@@ -24,6 +34,9 @@ export default function Practice() {
   const [submitting, setSubmitting] = useState(false);
   const startRef = useRef(0);
   const timerRef = useRef(null);
+  // Una sesion por visita: se crea al entrar y es nueva cada vez que el alumno vuelve a la practica.
+  const sessionRef = useRef(null);
+  if (sessionRef.current === null) sessionRef.current = newSessionId();
 
   const stopTimer = () => { if (timerRef.current) clearInterval(timerRef.current); timerRef.current = null; };
   const startTimer = () => { startRef.current = Date.now(); setElapsed(0); stopTimer(); timerRef.current = setInterval(() => setElapsed(Date.now() - startRef.current), 250); };
@@ -50,7 +63,7 @@ export default function Practice() {
     stopTimer();
     const ms = Date.now() - startRef.current;
     try {
-      const res = await api.post(`/questions/${q.id}/answer`, { selected: LETTERS[sel], elapsedMs: ms });
+      const res = await api.post(`/questions/${q.id}/answer`, { selected: LETTERS[sel], elapsedMs: ms, sessionId: sessionRef.current });
       setResult({ ...res.data, elapsedMs: ms }); setStep('result'); refreshUser();
     } catch (e) {
       if (e.code === 'QUOTA_DAILY_LIMIT') { setQuotaCode(e.code); setStep('quota'); }
