@@ -44,7 +44,7 @@ cumplido; tiene un elemento del [Product Backlog](scrum/product-backlog.md) asoc
 | ID | Requisito | Criterio de aceptación | Estado | Evidencia |
 |---|---|---|---|---|
 | RNF-17 | Una acción repetida no duplica datos | Dos envíos simultáneos de la misma respuesta generan un solo registro | Verificado | Sección [13] de la prueba |
-| RNF-18 | Los contadores del alumno no pierden actualizaciones | Cuota y medallas actualizadas con operaciones atómicas o transacciones | Meta | PB-15 |
+| RNF-18 | Los contadores del alumno no pierden actualizaciones | Cuota y medallas actualizadas con operaciones atómicas o transacciones | Verificado | `lib/userStore.js`, sección [30] de la prueba contra el emulador de Firestore |
 | RNF-19 | Los errores se informan de forma uniforme | Toda respuesta usa `{ data, error, meta }` con un código de error estable | Verificado | `lib/envelope.js`, OpenAPI |
 
 ## Mantenibilidad

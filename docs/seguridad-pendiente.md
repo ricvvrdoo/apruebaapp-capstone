@@ -93,10 +93,9 @@ reales**.
 ## Otros hallazgos (consistencia de datos)
 
 No son de seguridad, pero afectan la calidad de los datos. Se detectaron al
-corregir las respuestas duplicadas (`fix/doble-envio-respuesta`) y quedan
-pendientes.
+corregir las respuestas duplicadas (`fix/doble-envio-respuesta`).
 
 | Hallazgo | Qué pasa | Impacto | Corrección posible |
 |---|---|---|---|
 | Repeticiones que no se pueden responder | Si el alumno ya respondió todas las preguntas de la ventana aleatoria, `GET /practice/next` le ofrece una repetida. Como el frontend no envía `sessionId`, `POST /questions/:id/answer` responde `409 ALREADY_ANSWERED` para esa pregunta siempre. | Bajo mientras el banco sea grande (1.365 preguntas). Crece con el uso o con bancos chicos. | Que el cliente envíe un `sessionId` por sesión de práctica, o que `/practice/next` no ofrezca repeticiones que no se pueden responder. |
-| Actualizaciones perdidas en el documento del usuario | La cuota, las medallas y otros contadores se guardan leyendo y reescribiendo el documento `users` completo, sin transacción. Dos peticiones simultáneas del mismo alumno (app y web, o reintentos) pueden pisarse. | Un incremento de cuota o una medalla se pierde en ese caso. | Actualizar los contadores con `FieldValue.increment` o dentro de una transacción de Firestore, como indica `Aprueba_Modelo_Datos_Firestore.docx` (sección 7). |
+| ~~Actualizaciones perdidas en el documento del usuario~~ | **Corregido en `sec/contadores-atomicos` (T-15).** El usuario se guarda con una transacción que relee el documento y aplica solo lo que cambió la petición: las medallas, la cuota y los regalos del día como diferencias, y el resto de los campos tocados tal cual (`lib/userStore.js`). Un gasto simultáneo que dejaría saldo negativo responde `422`; el bono de cuota y el premio diario no se entregan dos veces. | Sección `[30]` de la prueba: contra el emulador de Firestore, el código anterior perdía 4 de 6 incrementos de cuota y el cambio de tema; el nuevo, ninguno. | — |
