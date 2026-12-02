@@ -43,6 +43,7 @@ backend/
 | Flutter | 3.33 o superior | App móvil |
 | Android Studio y Android SDK | Android 6.0 (API 23) o superior | Compilar y emular la app |
 | Vercel CLI | Opcional | Despliegues manuales y variables de entorno |
+| Docker con Compose | Opcional | Levantar API, sitio web y emulador de Firestore con un comando (sección 4) |
 
 En Windows, clonar con `git config --global core.longpaths true`: algunas rutas de
 las evidencias superan el límite de 260 caracteres.
@@ -98,6 +99,37 @@ DATA_DRIVER=firestore FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 GCLOUD_PROJECT=demo
 
 Usuarios de prueba: `demo@aprueba.cl`, `camila@correo.cl` y `juan@correo.cl`, con
 contraseña `demo1234`.
+
+### Con Docker Compose
+
+Levanta el sistema completo sin instalar Node, Java ni Firebase CLI; solo hace falta
+Docker con Compose. Desde la raíz del repositorio:
+
+```bash
+docker compose up --build
+```
+
+| Servicio | Imagen | Qué hace | URL |
+|---|---|---|---|
+| `firestore` | `docker/firestore-emulator.Dockerfile` (Node 22, Java 21 y Firebase CLI) | Emulador de Cloud Firestore con las reglas e índices del proyecto | Solo dentro de la red de Compose (`firestore:8080`) |
+| `api` | `backend/Dockerfile` (`node:22-alpine`) | Espera al emulador, siembra los usuarios y el banco de ejemplo (`npm run seed:ejemplo`) y arranca la API | http://localhost:4100/health |
+| `web` | `frontend/Dockerfile` (compila con Node 22 y sirve con `nginx:alpine`) | Sitio web; nginx devuelve `index.html` para cualquier ruta, porque el sitio usa `BrowserRouter` | http://localhost:5174 |
+
+Cuando termina de arrancar, se abre http://localhost:5174 e inicia sesión con los
+usuarios de prueba de arriba. `GET /health` debe responder `driver: firestore`.
+
+- **Es un entorno de demostración.** El emulador guarda los datos en memoria: se
+  vacían al bajar los contenedores (`docker compose down`) y el seed vuelve a
+  crearlos en el siguiente arranque. No usa credenciales de Firebase ni datos reales.
+- **Configuración opcional.** Sin archivo `.env` se usan los valores por defecto,
+  incluido un `JWT_SECRET` de demostración que no protege nada real. Para cambiar el
+  secreto o los puertos, copiar `.env.example` a `.env` (no se versiona).
+- **La URL de la API se fija al compilar el sitio web.** `VITE_API_URL` se incrusta en
+  el JavaScript: si cambia `API_PORT`, hay que reconstruir con `docker compose up --build`.
+- **CORS.** La API acepta solo el origen del sitio web (`CORS_ORIGINS=http://localhost:5174`).
+- **Pruebas contra los contenedores.** Con el sistema levantado,
+  `docker compose exec api npm run smoke` ejecuta la prueba de integración.
+- **Reiniciar con datos limpios:** `docker compose down` y luego `docker compose up`.
 
 ## 5. Base de datos
 

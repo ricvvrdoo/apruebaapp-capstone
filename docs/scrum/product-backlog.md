@@ -41,7 +41,7 @@ los implementaron; sus puntos se estimaron al crear este backlog.
 | PB-19 | Documentación técnica: manual técnico, modelo de datos, requisitos no funcionales, diagramas UML e innovación | S | 5 | 3 | Ricardo | Terminado (PR #14; correcciones de la revisión de la sede en la rama `docs/correcciones-excel`) |
 | **Despliegue** |||||||
 | PB-20 | API y sitio web en Vercel como proyectos independientes | M | 5 | 1 | Ricardo | Terminado (PR #5, #7, #11, #12) |
-| PB-21 | Entorno completo con Docker Compose | M | 8 | 5 | Elías | Pendiente |
+| PB-21 | Entorno completo con Docker Compose | M | 8 | 5 | Elías | Terminado (rama `chore/docker-compose`) |
 | **Clientes** |||||||
 | PB-22 | Sitio web integrado con la API desplegada | M | 3 | 1 | Ricardo | Terminado (PR #12) |
 | PB-23 | Mejoras del sitio web: búsqueda, Inicio con datos reales y accesibilidad | S | 5 | 3 | Elías | Terminado (integrado a `main` el 23-10) |

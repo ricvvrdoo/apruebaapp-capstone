@@ -16,3 +16,10 @@
 
 # Scripts de shell siempre con LF, aunque se editen en Windows.
 *.sh    text eol=lf
+
+# Archivos de Docker siempre con LF: un CRLF rompe heredocs y scripts dentro de la imagen.
+Dockerfile        text eol=lf
+*.Dockerfile      text eol=lf
+.dockerignore     text eol=lf
+docker-compose.yml text eol=lf
+nginx.conf        text eol=lf
