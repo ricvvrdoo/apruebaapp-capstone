@@ -15,6 +15,9 @@ documentación no tiene rutas nuevas), se indica en el Pull Request.
 
 ## Calidad
 
+- [ ] La integración continua (GitHub Actions, `.github/workflows/ci.yml`) termina en
+      verde en el Pull Request: smoke y contrato OpenAPI de la API, compilación del sitio
+      web, y análisis y pruebas de la app.
 - [ ] La prueba automatizada de la API (`npm run smoke`) pasa sin fallos, en memoria y
       sobre el emulador de Firestore cuando el cambio toca datos.
 - [ ] Si el cambio corrige un defecto o una vulnerabilidad, se agrega una prueba que lo
