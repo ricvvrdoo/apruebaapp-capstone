@@ -21,8 +21,8 @@ tareas acordado el 27-11 (T-xx).
 | T-11 | PB-19 | Diagrama entidad-relación en el modelo de datos | Ricardo | Terminado 27-11 | Mermaid `erDiagram` en `docs/modelo-datos.md` |
 | T-12 | PB-19 | Objetivos visibles en el documento de inicio | Ricardo | Terminado 27-11 | `docs/acta-de-inicio.md`, Guía 1.5 e Informe 1.4 de la Fase 1 |
 | T-13 | PB-07 | Límite de intentos | Ricardo | Terminado 27-11 | Rama `sec/limite-intentos`: login, recuperación y exportación con contador compartido en Firestore (`rateLimits`); smoke `[27]` y `[28]` |
-| T-17 | PB-12 | Integración continua en GitHub Actions | Ricardo | Terminado 02-12 | Rama `chore/ci-github-actions`: smoke y OpenAPI de la API, compilación del sitio web y pruebas de la app en cada Pull Request |
 | T-23 | PB-15 | `sessionId` en la práctica del sitio web | Elías | Terminado 02-12 | Rama `fix/web-session-id`: un `sessionId` nuevo por visita a la práctica y prueba de navegador `e2e/practica.test.js`. La app aún no lo envía (queda pendiente) |
+| T-17 | PB-12 | Integración continua en GitHub Actions | Ricardo | Terminado 02-12 | Rama `chore/ci-github-actions`: smoke y OpenAPI de la API, compilación del sitio web y pruebas de la app en cada Pull Request |
 | T-16 | PB-09 | Códigos de error alineados con el documento de la API | Ricardo | Terminado 02-12 | Rama `fix/codigos-error` (apilada sobre `sec/contadores-atomicos`): `VALIDATION_ERROR` e `INVALID_PLAN` según el documento, validación de `PATCH /me` y `EMAIL_LINKED_OTHER_PROVIDER`; smoke `[31]` |
 | T-15 | PB-15 | Contadores del alumno sin actualizaciones perdidas | Ricardo | Terminado 02-12 | Rama `sec/contadores-atomicos` (apilada sobre `sec/rotacion-tokens`): `lib/userStore.js`; smoke `[30]` |
 | T-14 | PB-08 | Rotación y revocación del token de renovación | Ricardo | Terminado 01-12 | Rama `sec/rotacion-tokens`: registro en `refreshTokens`, detección de reuso, logout que revoca; web y app envían el token al cerrar sesión; smoke `[19]` y `[29]` |
