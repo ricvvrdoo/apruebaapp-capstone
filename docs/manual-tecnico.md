@@ -115,6 +115,7 @@ que lo necesitan fallan.
 
 | Comando | Qué verifica |
 |---|---|
+| `npm test` | Pruebas unitarias del backend con el ejecutor nativo de Node (`node --test`, sin dependencias nuevas), en `backend/test/`: cuota diaria y zona horaria, medallas, JWT, sesiones con rotación del token de renovación, guardado del alumno sin pérdida de cambios (`userStore`) y los middleware de autenticación y plan de pago. Usan el driver en memoria con `MEMORY_PERSIST=false`, por lo que no leen ni escriben `.data/db.json` |
 | `npm run smoke` | Prueba de integración de la API: levanta el servidor y ejercita los endpoints, incluidas las correcciones de seguridad. Debe terminar con 0 fallos |
 | `npm run openapi:verificar` | Que todas las rutas de la API estén documentadas en el contrato |
 | `flutter test` | Pruebas de la app móvil |
@@ -127,7 +128,7 @@ cada cambio a `main`, sin secretos:
 
 | Trabajo | Pasos |
 |---|---|
-| API | `npm ci`, `npm run seed:ejemplo`, `npm run smoke` (driver en memoria) y `npm run openapi:verificar` |
+| API | `npm ci`, `npm test`, `npm run seed:ejemplo`, `npm run smoke` (driver en memoria) y `npm run openapi:verificar` |
 | Sitio web | `npm ci` y `npm run build` |
 | App | Flutter 3.47.6 (la versión del equipo): `flutter pub get`, `dart run build_runner build`, `flutter analyze` y `flutter test` |
 
